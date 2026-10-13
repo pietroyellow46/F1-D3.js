@@ -72,6 +72,25 @@ let infoRequestId = 0;
 
 let race;
 
+let raceRequestId = 0;
+
+function clearRaceVisuals() {
+    race = null;
+
+    chart.innerHTML = "";
+    details.innerHTML = `
+        <h2>Stint details</h2>
+        <p class="details-placeholder">
+            Select a stint to see its details.
+        </p>
+    `;
+
+const comparisonTable = document.querySelector("#stint-comparison-table");
+
+if (comparisonTable) {
+    comparisonTable.innerHTML = "";
+}}
+
 
 const currentYear =
     new Date().getFullYear();
@@ -87,18 +106,21 @@ for (
     );
 }
 
+year.addEventListener("change", () => {
+    raceRequestId++;
+    loadButton.disabled = false;
+    clearRaceVisuals();
+    loadMeetings();
+});
 
-year.addEventListener(
-    "change",
-    loadMeetings
-);
+loadButton.addEventListener("click", loadRace);
 
-loadButton.addEventListener(
-    "click",
-    loadRace
-);
-
-grandPrix.addEventListener("change", loadMeetingInfo);
+grandPrix.addEventListener("change", () => {
+    raceRequestId++;
+    loadButton.disabled = false;
+    clearRaceVisuals();
+    loadMeetingInfo();
+});
 
 loadMeetings();
 
@@ -256,52 +278,59 @@ async function renderSimilarGps(meeting, requestId) {
 
 
 async function yearSelectTo(meeting) {
-    // Elimina subito tutti i risultati della gara precedente.
-    clearRaceVisualizations();
+    // Invalida le richieste precedenti e pulisce i grafici.
+    raceRequestId++;
+    infoRequestId++;
 
-    // Aggiorna l'anno, se necessario.
+    loadButton.disabled = false;
+    clearRaceVisuals();
+
+    // Cambia anno, se necessario.
     if (String(year.value) !== String(meeting.year)) {
         year.value = String(meeting.year);
         await loadMeetings();
     }
 
-    // Seleziona il GP suggerito nel menu a tendina.
-    grandPrix.value = String(meeting.meeting_key);
+    // Verifica che il GP sia presente nella lista aggiornata.
+    const selectedMeeting = currentMeetings.find(
+        m => String(m.meeting_key) === String(meeting.meeting_key)
+    );
 
-    // Aggiorna la scheda informativa.
+    if (!selectedMeeting) {
+        console.error("GP simile non trovato nell'anno selezionato:", meeting);
+        return;
+    }
+
+    // Seleziona il GP e aggiorna le informazioni.
+    grandPrix.value = String(selectedMeeting.meeting_key);
+
     await loadMeetingInfo();
 
-    // Carica i dati della nuova gara usando l'handler già esistente.
-    loadButton.click();
+    // Carica lap chart e stint comparison della nuova gara.
+    await loadRace();
 }
 
 
 
-function clearRaceVisualizations() {
-    // Grafico principale degli stint e dettagli dello stint selezionato.
-    chart.replaceChildren();
-    details.replaceChildren();
 
-    // Nasconde e svuota il confronto tra stint.
+function clearRaceVisualizations() {
+    clearRaceVisuals();
+
     const comparison = document.querySelector(
         "#stint-comparison, #stint-comparison-chart, .stint-comparison"
     );
 
     if (comparison) {
-        comparison.replaceChildren();
-        comparison.hidden = true;
+        comparison.hidden = false;
     }
 
-    // Nasconde eventuali pannelli di confronto ancora visibili.
     document.querySelectorAll(
         "#stint-comparison-panel, #comparison-panel"
     ).forEach(panel => {
-        panel.hidden = true;
+        panel.hidden = false;
     });
-
-    // Elimina anche i dati della gara precedente in memoria.
-    race = null;
 }
+
 
 
 
@@ -330,8 +359,8 @@ async function loadMeetings() {
             .join("");
 
         if (currentMeetings.length > 0) {
-            await loadMeetingInfo();
-        }
+    grandPrix.value = String(currentMeetings[0].meeting_key);
+}
     } catch (error) {
         grandPrix.innerHTML = "<option>Error</option>";
         console.error(error);
@@ -528,7 +557,7 @@ if (!characteristics) {
 
                 return `${result.position}. ${acronym}`;
             })
-            .join(" · ") || "Risultati non disponibili";
+            .join("   ") || "Risultati non disponibili";
     } else {
         console.error(
             "Errore risultati:",
@@ -604,8 +633,12 @@ if (!characteristics) {
 
 
 async function loadRace() {
+    const requestId = ++raceRequestId;
+    const selectedMeeting = grandPrix.value;
+    const selectedYear = year.value;
 
-    chart.innerHTML = "";
+    clearRaceVisuals();
+    loadButton.disabled = true;
 
     details.innerHTML = `
         <h2>Stint details</h2>
@@ -615,26 +648,19 @@ async function loadRace() {
     `;
 
     try {
-
-        loadButton.disabled = true;
-
-        const raw =
-            await getRaceData(
-                year.value,
-                grandPrix.value
-            );
-
-        race =
-            prepareRace(raw);
-
-        console.table(
-            (race.raceControl ?? []).map(event => ({
-                lap: event.lap_number,
-                category: event.category,
-                flag: event.flag,
-                message: event.message
-            }))
+        const raw = await getRaceData(
+            selectedYear,
+            selectedMeeting
         );
+
+        // Ignora le risposte di richieste ormai superate.
+        if (
+            requestId !== raceRequestId ||
+            selectedMeeting !== grandPrix.value ||
+            selectedYear !== year.value
+        ) return;
+
+        race = prepareRace(raw);
 
         drawTimeline(
             chart,
@@ -682,11 +708,27 @@ async function loadRace() {
             };
         });
 
-        drawStintComparison(
-            comparisonTable,
-            comparisonRows,
-            showStint
-        );
+        if (
+    requestId !== raceRequestId ||
+    selectedMeeting !== grandPrix.value ||
+    selectedYear !== year.value
+) return;
+
+        const comparisonContainer = document.querySelector("#stint-comparison-table");
+
+if (!comparisonContainer) {
+    console.error(
+        "Stint comparison: elemento #stint-comparison-table non trovato in index.html"
+    );
+} else {
+    comparisonContainer.replaceChildren();
+
+    drawStintComparison(
+        comparisonContainer,
+        comparisonRows,
+        showStint
+    );
+}
 
         details.innerHTML = `
             <h2>Stint details</h2>
@@ -696,10 +738,10 @@ async function loadRace() {
         `;
 
     } catch (error) {
+        if (requestId !== raceRequestId) return;
 
         console.error(error);
-
-        chart.innerHTML = "";
+        clearRaceVisuals();
 
         details.innerHTML = `
             <h2>Error</h2>
@@ -707,11 +749,10 @@ async function loadRace() {
                 Unable to load this race.
             </p>
         `;
-
     } finally {
-
-        loadButton.disabled = false;
-
+        if (requestId === raceRequestId) {
+            loadButton.disabled = false;
+        }
     }
 }
 
