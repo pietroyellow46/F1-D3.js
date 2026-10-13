@@ -1,0 +1,751 @@
+* {
+    box-sizing: border-box;
+}
+
+
+body {
+    margin: 0;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: #111;
+    color: white;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+header {
+    padding: 25px 40px;
+
+    border-bottom:
+        1px solid #333;
+}
+
+
+h1 {
+    margin: 0 0 25px 0;
+}
+
+
+h2 {
+    margin-top: 0;
+}
+
+
+/* =========================
+   CONTROLLI
+========================= */
+
+.controls {
+
+    display: flex;
+
+    align-items: end;
+
+    gap: 15px;
+
+    flex-wrap: wrap;
+}
+
+
+.control {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+}
+
+
+label {
+
+    font-size: 13px;
+
+    color: #aaa;
+}
+
+
+select,
+button {
+
+    padding:
+        9px 12px;
+
+    background: #222;
+
+    color: white;
+
+    border:
+        1px solid #555;
+
+    border-radius: 5px;
+
+    font-size: 14px;
+}
+
+
+button {
+
+    cursor: pointer;
+}
+
+
+button:hover {
+
+    background: #333;
+}
+
+
+button:disabled {
+
+    opacity: 0.5;
+
+    cursor: not-allowed;
+}
+
+
+/* =========================
+   STATUS
+========================= */
+
+#status {
+
+    margin-top: 15px;
+
+    color: #aaa;
+
+    min-height: 20px;
+}
+
+
+.error {
+
+    color: #ff6666 !important;
+}
+
+
+/* =========================
+   MAIN
+========================= */
+
+main {
+
+    padding:
+        30px 40px;
+}
+
+
+section {
+    margin-bottom: 45px;
+}
+
+
+/* =========================
+   GRAFICO
+========================= */
+
+#stint-chart {
+
+    width: 100%;
+
+    overflow-x: auto;
+}
+
+
+#stint-chart svg {
+
+    display: block;
+}
+
+
+/* =========================
+   STINT
+========================= */
+
+.stint {
+
+    cursor: pointer;
+}
+
+
+.stint-label {
+
+    pointer-events: none;
+
+    font-size: 10px;
+
+    font-weight: bold;
+}
+
+
+/* =========================
+   DETTAGLI
+========================= */
+
+#stint-details {
+
+    border-top:
+        1px solid #333;
+
+    padding-top: 25px;
+}
+
+
+.details-placeholder {
+
+    color: #888;
+}
+
+
+/* ========================================
+   STINT DETAILS
+======================================== */
+
+.stint-summary {
+    display: flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin: 20px 0 25px 0;
+}
+
+.stat {
+    min-width: 120px;
+}
+
+.stat-label {
+    display: block;
+    color: #888;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.stat-value {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+
+#lap-time-chart {
+    width: 100%;
+    overflow-x: auto;
+}
+
+
+#lap-time-chart svg {
+    display: block;
+}
+
+
+.lap-line {
+    fill: none;
+    stroke: white;
+    stroke-width: 2;
+}
+
+
+.lap-point {
+    fill: white;
+}
+
+
+.lap-point.best {
+    fill: #e10600;
+}
+
+
+.chart-axis text {
+    fill: #aaa;
+    font-size: 11px;
+}
+
+
+.chart-axis path,
+.chart-axis line {
+    stroke: #444;
+}
+
+
+.grid-line {
+    stroke: #333;
+    stroke-dasharray: 3 3;
+}
+
+.driver-label {
+    fill: white;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.grid-line {
+    stroke: #333;
+    stroke-dasharray: 3 3;
+}
+
+.chart-axis text {
+    fill: #aaa;
+    font-size: 11px;
+}
+
+.chart-axis path,
+.chart-axis line {
+    stroke: #444;
+}
+
+.stint-label {
+    fill: #111;
+    font-size: 10px;
+    font-weight: bold;
+    pointer-events: none;
+}
+
+.compound-legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+    color: #aaa;
+    font-size: 12px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-color {
+    width: 14px;
+    height: 14px;
+    display: inline-block;
+    border-radius: 2px;
+}
+
+
+/* =========================
+   CONFRONTO STINT
+========================= */
+
+#stint-comparison {
+    border-top: 1px solid #333;
+    padding-top: 25px;
+}
+
+.comparison-description {
+    color: #999;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+#stint-comparison-table {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.comparison-table th,
+.comparison-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid #333;
+}
+
+.comparison-table th {
+    color: #aaa;
+    background: #1b1b1b;
+    font-weight: normal;
+}
+
+.comparison-table th button {
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+}
+
+.comparison-table th button:hover {
+    color: white;
+    background: transparent;
+}
+
+.comparison-table tbody tr {
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.comparison-table tbody tr:hover {
+    background: #252525;
+}
+
+.comparison-table .compound-cell {
+    font-weight: bold;
+}
+
+.comparison-empty {
+    color: #888;
+    padding: 15px 0;
+}
+
+@media (max-width: 700px) {
+    main {
+        padding: 20px 15px;
+    }
+
+    header {
+        padding: 20px 15px;
+    }
+}
+
+.race-event-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 12px;
+    color: #aaa;
+    font-size: 12px;
+}
+
+.race-event-legend span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.event-key {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+}
+
+.event-key.safety-car {
+    background: #e0a32e;
+    opacity: 0.8;
+}
+
+.event-key.red-flag {
+    background: repeating-linear-gradient(to bottom,
+            #ff3030 0 4px,
+            transparent 4px 7px);
+}
+
+.event-key.vsc {
+    background: #36a2eb;
+    opacity: 0.8;
+}
+
+
+/* SCHEDA GRAN PREMIO */
+
+.meeting-info {
+    margin: 1.5rem 0 2.5rem;
+    padding: 1.5rem;
+    background: #181818;
+    border: 1px solid #333;
+    border-radius: 12px;
+}
+
+.meeting-info[hidden] {
+    display: none;
+}
+
+.meeting-info-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 0.5rem;
+}
+
+.meeting-info-header h2 {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+}
+
+#country-flag {
+    width: 48px;
+    height: 32px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.meeting-location,
+.meeting-dates {
+    margin: 0.35rem 0;
+    color: #aaa;
+    font-size: 0.9rem;
+}
+
+.meeting-dates {
+    margin-bottom: 1.5rem;
+}
+
+.meeting-info-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.circuit-panel {
+    min-width: 0;
+    overflow: hidden;
+    background: #202020;
+    border-radius: 8px;
+}
+
+#circuit-image {
+    display: block;
+    width: 100%;
+    max-height: 340px;
+    object-fit: contain;
+    padding: 1rem;
+}
+
+#circuit-image[hidden] {
+    display: none;
+}
+
+.circuit-caption {
+    padding: 0 1rem 1rem;
+}
+
+.circuit-caption h3,
+.meeting-data-panel h3 {
+    margin: 0 0 0.5rem;
+}
+
+.circuit-caption span {
+    color: #aaa;
+    font-size: 0.85rem;
+}
+
+.meeting-data-panel {
+    min-width: 0;
+}
+
+.meeting-data-panel > h3 {
+    margin-bottom: 1rem;
+}
+
+.meeting-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1rem;
+}
+
+.meeting-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.meeting-info-item span,
+.meeting-result > span {
+    color: #999;
+    font-size: 0.8rem;
+}
+
+.meeting-info-item strong {
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+}
+
+.meeting-result {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #333;
+}
+
+#race-finish-order {
+    margin: 0.5rem 0 0;
+    line-height: 1.9;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 750px) {
+    .meeting-info-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .meeting-info {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 450px) {
+    .meeting-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+#circuit-characteristics {
+    margin-top: 1.75rem;
+}
+
+#circuit-characteristics h3 {
+    margin-bottom: 0.35rem;
+}
+
+.characteristics-scale,
+.characteristics-empty {
+    color: #999;
+    font-size: 0.8rem;
+    margin: 0.4rem 0 1rem;
+}
+
+.characteristics-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.characteristic-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 100px 32px;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+}
+
+.characteristic-row > span {
+    overflow-wrap: anywhere;
+}
+
+.characteristic-row strong {
+    text-align: right;
+    font-size: 0.8rem;
+}
+
+.rating {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+}
+
+.rating-segment {
+    height: 11px;
+    border-radius: 2px;
+    background: #393939;
+}
+
+.rating-segment.active {
+    background: #e10600;
+}
+
+@media (max-width: 450px) {
+    .characteristic-row {
+        grid-template-columns: minmax(0, 1fr) 80px 30px;
+        gap: 6px;
+        font-size: 0.75rem;
+    }
+}
+
+
+.similar-gps {
+    margin: 0.75rem 0 1.1rem;
+}
+
+.similar-gps h3 {
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+}
+
+.similar-gps-description {
+    color: #999;
+    font-size: 0.75rem;
+    margin: 0 0 0.55rem;
+}
+
+.similar-gps-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.similar-gp-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding: 0.5rem 0.65rem;
+    min-width: 125px;
+    max-width: 190px;
+    border: 1px solid #393939;
+    border-radius: 6px;
+    background: #181818;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.similar-gp-card:hover {
+    border-color: #e10600;
+    background: #222;
+}
+
+.similar-gp-card strong {
+    font-size: 0.78rem;
+    line-height: 1.25;
+}
+
+.similar-gp-card span {
+    color: #aaa;
+    font-size: 0.7rem;
+}
+
+.similar-gp-card .similar-gp-year {
+    color: #e10600;
+    font-weight: 600;
+}
+
+.similar-gps-empty {
+    color: #999;
+    font-size: 0.8rem;
+}
+
+@media (max-width: 450px) {
+    .similar-gp-card {
+        min-width: 110px;
+        max-width: 160px;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

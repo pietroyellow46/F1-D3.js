@@ -1,0 +1,708 @@
+const compoundColors = {
+    SOFT: "#e10600",
+    MEDIUM: "#ffd600",
+    HARD: "#f5f5f5",
+    INTERMEDIATE: "#39b54a",
+    WET: "#0067b1",
+    UNKNOWN: "#b34dff"
+};
+
+
+/*
+========================================
+TIMELINE
+========================================
+*/
+
+
+export function drawTimeline(container, data, onStintClick) {
+    container.innerHTML = "";
+
+    const rows = data.rows;
+    const stints = data.stints;
+
+    if (!stints.length || !rows.length) {
+        container.textContent = "No stint data available.";
+        return;
+    }
+
+    const maxLap = d3.max(stints, d => d.end);
+
+    const margin = {
+        top: 20,
+        right: 30,
+        bottom: 45,
+        left: 55
+    };
+
+    const rowHeight = 32;
+    const plotHeight = rows.length * rowHeight;
+
+    const width = Math.max(container.clientWidth, 900);
+    const height = margin.top + margin.bottom + plotHeight;
+
+    const svg = d3.select(container)
+        .append("svg")
+        .attr("width", width)
+        .attr("height", height);
+
+    // Una casella orizzontale per ogni giro:
+    // il dominio arriva a maxLap + 1 per includere
+    // correttamente la fine dell'ultimo stint.
+    const x = d3.scaleLinear()
+        .domain([1, maxLap + 1])
+        .range([margin.left, width - margin.right]);
+
+    const y = d3.scaleBand()
+        .domain(rows.map(d => d.acronym))
+        .range([margin.top, margin.top + plotHeight])
+        .padding(0.25);
+
+    const step = maxLap > 60 ? 5 : maxLap > 30 ? 5 : 2;
+    const ticks = d3.range(1, maxLap + 1, step);
+
+    if (ticks[ticks.length - 1] !== maxLap) {
+        ticks.push(maxLap);
+    }
+
+    // Griglia verticale
+    svg.append("g")
+        .selectAll("line")
+        .data(ticks)
+        .join("line")
+        .attr("class", "grid-line")
+        .attr("x1", d => x(d))
+        .attr("x2", d => x(d))
+        .attr("y1", margin.top)
+        .attr("y2", margin.top + plotHeight);
+
+    // Nomi dei piloti
+    svg.append("g")
+        .selectAll("text")
+        .data(rows)
+        .join("text")
+        .attr("class", "driver-label")
+        .attr("x", margin.left - 10)
+        .attr("y", d => y(d.acronym) + y.bandwidth() / 2)
+        .attr("text-anchor", "end")
+        .attr("dominant-baseline", "middle")
+        .style("fill", d => {
+            const colour = String(d.teamColour ?? "").replace("#", "");
+            return colour ? `#${colour}` : "white";
+        })
+        .text(d => d.acronym);
+
+    // Barre degli stint
+    const stintBars = svg.append("g")
+        .selectAll("rect")
+        .data(stints)
+        .join("rect")
+        .attr("class", "stint")
+        .attr("x", d => x(d.start))
+        .attr("y", d => y(d.acronym))
+        .attr("width", d => x(d.end + 1) - x(d.start))
+        .attr("height", y.bandwidth())
+        .attr("fill", d => {
+            const compound = String(d.compound ?? "")
+                .trim()
+                .toUpperCase();
+
+            return compoundColors[compound] ?? compoundColors.UNKNOWN;
+        })
+        .on("mouseenter", function () {
+            d3.select(this).attr("opacity", 0.75);
+        })
+        .on("mouseleave", function () {
+            d3.select(this).attr("opacity", 1);
+        })
+        .on("click", (event, d) => onStintClick(d));
+
+    // Riepilogo nativo al passaggio del mouse
+
+    // Dettagli dello stint al passaggio del mouse
+    stintBars.append("title")
+        .text(d => {
+            const compound = String(d.compound ?? "")
+                .trim()
+                .toUpperCase();
+
+            const label = compoundColors[compound]
+                ? compound
+                : "UNKNOWN";
+
+            const duration = d.end - d.start + 1;
+
+            return `${d.acronym} | ${label} | Giri ${d.start}-${d.end} (${duration})`;
+        });
+
+    // Numero dello stint
+    svg.append("g")
+        .selectAll("text")
+        .data(stints.filter(d => x(d.end + 1) - x(d.start) > 35))
+        .join("text")
+        .attr("class", "stint-label")
+        .attr("x", d => (x(d.start) + x(d.end + 1)) / 2)
+        .attr("y", d => y(d.acronym) + y.bandwidth() / 2)
+        .attr("text-anchor", "middle")
+        .attr("dominant-baseline", "middle")
+        .style("pointer-events", "none")
+        .text(d => `S${d.stint_number}`);
+
+    // Asse dei giri
+    const axis = d3.axisBottom(x)
+        .tickValues(ticks)
+        .tickFormat(d => d);
+
+    svg.append("g")
+        .attr("class", "chart-axis")
+        .attr("transform", `translate(0,${margin.top + plotHeight})`)
+        .call(axis);
+
+    // Legenda delle mescole
+    drawCompoundLegend(container);
+}
+
+function drawCompoundLegend(container) {
+
+    const compounds = [
+        "SOFT",
+        "MEDIUM",
+        "HARD",
+        "INTERMEDIATE",
+        "WET",
+        "UNKNOWN"
+    ];
+
+    const legend =
+        d3.select(container)
+            .append("div")
+            .attr(
+                "class",
+                "compound-legend"
+            );
+
+    const items =
+        legend.selectAll(".legend-item")
+            .data(compounds)
+            .join("div")
+            .attr(
+                "class",
+                "legend-item"
+            );
+
+    items.append("span")
+        .attr(
+            "class",
+            "legend-color"
+        )
+        .style(
+            "background",
+            d => compoundColors[d]
+        );
+
+    items.append("span")
+        .text(d => d);
+}
+
+
+/*
+========================================
+DETTAGLI STINT
+========================================
+*/
+export function showStintDetails(
+    container,
+    stint,
+    laps,
+    stats,
+    degradation,
+    raceControl = []
+) {
+    const compound = String(stint.compound ?? "UNKNOWN").toUpperCase();
+
+    container.innerHTML = `
+        <h2>Stint details</h2>
+
+        <p>
+            <strong>${stint.acronym}</strong>
+            — <strong>${compound}</strong>
+            — Laps ${stint.start}-${stint.end}
+            (${stint.end - stint.start + 1} laps)
+        </p>
+
+        ${stats
+            ? `
+                <div class="stint-summary">
+                    ${stat("Best lap", formatTime(stats.best))}
+                    ${stat("Average", formatTime(stats.average))}
+                    ${stat(
+                "Degradation",
+                Number.isFinite(degradation)
+                    ? `${degradation > 0 ? "+" : ""}${degradation.toFixed(3)} s/lap`
+                    : "Not enough laps"
+            )}
+                    ${stat("Median", formatTime(stats.median))}
+                    ${stat("Worst lap", formatTime(stats.worst))}
+                    ${stat("Best lap number", stats.bestLap)}
+                </div>
+                `
+            : "<p>No valid lap times.</p>"
+        }
+
+        <div id="lap-time-chart"></div>
+       <div class="race-event-legend">
+    <span><i class="event-key safety-car"></i> Safety Car</span>
+    <span><i class="event-key vsc"></i> Virtual Safety Car</span>
+    <span><i class="event-key red-flag"></i> Red flag</span>
+</div>
+    `;
+
+    if (laps.length) {
+        drawLapChart(
+            document.querySelector("#lap-time-chart"),
+            laps,
+            stats?.bestLap,
+            degradation,
+            raceControl,
+            stint
+        );
+    }
+}
+
+
+function stat(label, value) {
+    return `
+        <div class="stat">
+            <span class="stat-label">
+                ${label}
+            </span>
+
+            <span class="stat-value">
+                ${value}
+            </span>
+        </div>
+    `;
+}
+
+
+/*
+========================================
+LAP TIME CHART
+========================================
+*/
+function drawLapChart(
+    container,
+    laps,
+    bestLap,
+    degradation,
+    raceControl = [],
+    stint
+) {
+    const margin = {
+        top: 20,
+        right: 30,
+        bottom: 50,
+        left: 65
+    };
+
+    const width = Math.max(container.clientWidth || 900, 700);
+    const height = 350;
+
+    const svg = d3.select(container)
+        .append("svg")
+        .attr("width", width)
+        .attr("height", height);
+
+    const firstLap = stint?.start ?? d3.min(laps, d => d.lap);
+    const lastLap = stint?.end ?? d3.max(laps, d => d.lap);
+
+    const x = d3.scaleLinear()
+        .domain([firstLap - 0.5, lastLap + 0.5])
+        .range([margin.left, width - margin.right]);
+
+    const min = d3.min(laps, d => d.time);
+    const max = d3.max(laps, d => d.time);
+    const padding = (max - min || 1) * 0.15;
+
+    const y = d3.scaleLinear()
+        .domain([min - padding, max + padding])
+        .range([height - margin.bottom, margin.top]);
+
+    // Assi
+    svg.append("g")
+        .attr("class", "chart-axis")
+        .attr("transform", `translate(0,${height - margin.bottom})`)
+        .call(
+            d3.axisBottom(x)
+                .tickFormat(d3.format("d"))
+                .tickValues(d3.range(firstLap, lastLap + 1))
+        );
+
+    svg.append("g")
+        .attr("class", "chart-axis")
+        .attr("transform", `translate(${margin.left},0)`)
+        .call(d3.axisLeft(y).tickFormat(formatTime));
+
+    // Eventi di gara: le fasce vengono disegnate prima della linea dei tempi
+    const events = getRaceEventOverlays(raceControl, firstLap, lastLap);
+
+
+    const scEvents = events.filter(d => d.type === "neutralization");
+
+    const scRects = svg.append("g")
+        .selectAll("rect")
+        .data(scEvents)
+        .join("rect")
+        .attr("x", d => Math.max(
+            margin.left,
+            x(d.start - 0.5)
+        ))
+        .attr("y", margin.top)
+        .attr("width", d => Math.max(
+            0,
+            Math.min(width - margin.right, x(d.end + 0.5)) -
+            Math.max(margin.left, x(d.start - 0.5))
+        ))
+        .attr("height", height - margin.top - margin.bottom)
+        .attr("fill", d =>
+    d.label === "VSC" ? "#36a2eb" : "#e0a32e"
+)
+.attr("opacity", 0.25)
+
+
+
+    const rect = svg.select("rect");
+
+    svg.append("g")
+        .selectAll("line")
+        .data(events.filter(d => d.type === "red-flag"))
+        .join("line")
+        .attr("x1", d => x(d.lap))
+        .attr("x2", d => x(d.lap))
+        .attr("y1", margin.top)
+        .attr("y2", height - margin.bottom)
+        .attr("stroke", "#ff3030")
+        .attr("stroke-width", 2)
+        .attr("stroke-dasharray", "5,4")
+        .append("title")
+        .text(d => `RED FLAG — lap ${d.lap}`);
+
+    // Linea dei tempi
+    const line = d3.line()
+        .x(d => x(d.lap))
+        .y(d => y(d.time));
+
+    svg.append("path")
+        .datum(laps)
+        .attr("class", "lap-line")
+        .attr("d", line);
+
+    // Linea di tendenza del degrado
+    if (Number.isFinite(degradation)) {
+        const meanLap = d3.mean(laps, d => d.lap);
+        const meanTime = d3.mean(laps, d => d.time);
+
+        const trendData = [
+            {
+                lap: d3.min(laps, d => d.lap),
+                time: meanTime + degradation * (d3.min(laps, d => d.lap) - meanLap)
+            },
+            {
+                lap: d3.max(laps, d => d.lap),
+                time: meanTime + degradation * (d3.max(laps, d => d.lap) - meanLap)
+            }
+        ];
+
+        svg.append("path")
+            .datum(trendData)
+            .attr("class", "lap-trend-line")
+            .attr("d", d3.line().x(d => x(d.lap)).y(d => y(d.time)))
+            .attr("fill", "none")
+            .attr("stroke", "#ff9800")
+            .attr("stroke-width", 2.5)
+            .attr("stroke-dasharray", "6,4");
+    }
+
+    // Punti dei giri e tooltip
+    svg.selectAll(".lap-point")
+        .data(laps)
+        .join("circle")
+        .attr("class", d =>
+            d.lap === bestLap ? "lap-point best" : "lap-point"
+        )
+        .attr("cx", d => x(d.lap))
+        .attr("cy", d => y(d.time))
+        .attr("r", d => d.lap === bestLap ? 6 : 3)
+        .append("title")
+        .text(d => {
+            const related = events.filter(event =>
+                event.type === "red-flag"
+                    ? event.lap === d.lap
+                    : d.lap >= event.start && d.lap <= event.end
+            );
+
+            const labels = [...new Set(related.map(event => event.label))];
+
+            return `Lap ${d.lap} — ${formatTime(d.time)}${labels.length ? ` | ${labels.join(", ")}` : ""
+                }`;
+        });
+}
+
+function getRaceEventOverlays(events = [], firstLap, lastLap) {
+    const sorted = events
+        .map((event, index) => ({
+            ...event,
+            lap: Number(event.lap_number),
+            index,
+            text: `${event.category ?? ""} ${event.message ?? ""} ${event.flag ?? ""}`
+                .toLowerCase()
+        }))
+        .filter(event => Number.isFinite(event.lap))
+        .sort((a, b) => a.lap - b.lap || a.index - b.index);
+
+    const result = [];
+    let active = null;
+
+    for (const event of sorted) {
+        const text = event.text;
+
+        // Bandiera rossa: interrompe la neutralizzazione in corso
+const isSessionEnd =
+    text.includes("session finished") ||
+    text.includes("session ended") ||
+    text.includes("chequered flag") ||
+    text.includes("checkered flag") ||
+    text.includes("race finished") ||
+    text.includes("race ended");
+
+if (
+    (text.includes("red flag") || text.includes("red_flag")) &&
+    !isSessionEnd
+) {            if (event.lap >= firstLap && event.lap <= lastLap) {
+                result.push({
+                    type: "red-flag",
+                    lap: event.lap,
+                    label: "RED FLAG"
+                });
+            }
+
+            if (active) {
+                addNeutralization(active, event.lap);
+                active = null;
+            }
+
+            continue;
+        }
+
+        const isVsc =
+            text.includes("virtual safety car") ||
+            /\bvsc\b/.test(text);
+
+        const isSc =
+            /\bsafety car\b/.test(text) && !isVsc;
+
+        const type = isVsc ? "VSC" : isSc ? "SAFETY CAR" : null;
+
+        if (!type) continue;
+
+        const begins =
+            text.includes("deployed") ||
+            text.includes("started");
+
+        const ends =
+            text.includes("ending") ||
+            text.includes("ended") ||
+            text.includes("in this lap") ||
+            text.includes("vsc clear") ||
+            text.includes("clear");
+
+        if (begins) {
+            // Se cambia il regime, chiudi il precedente prima
+            // del giro in cui inizia quello nuovo.
+            if (active) {
+                const endLap = active.label === type
+                    ? event.lap
+                    : event.lap - 1;
+
+                addNeutralization(active, endLap);
+            }
+
+            active = {
+                start: event.lap,
+                label: type
+            };
+        } else if (ends && active && active.label === type) {
+            addNeutralization(active, event.lap);
+            active = null;
+        }
+    }
+
+    if (active) {
+        addNeutralization(active, lastLap);
+    }
+
+    function addNeutralization(event, endLap) {
+        const start = Math.max(firstLap, event.start);
+        const end = Math.min(lastLap, endLap);
+
+        if (start <= end) {
+            result.push({
+                type: "neutralization",
+                start,
+                end,
+                label: event.label
+            });
+        }
+    }
+
+    return result;
+}
+
+
+function formatTime(seconds) {
+    if (!Number.isFinite(seconds))
+        return "-";
+
+    const min =
+        Math.floor(seconds / 60);
+
+    const sec =
+        (seconds - min * 60)
+            .toFixed(3)
+            .padStart(6, "0");
+
+    return `${min}:${sec}`;
+}
+
+
+/*
+========================================
+STINT COMPARISON TABLE
+========================================
+*/
+
+export function drawStintComparison(
+    container,
+    stintRows,
+    onStintClick
+) {
+    container.innerHTML = "";
+
+    if (!stintRows.length) {
+        container.textContent = "No stint data available.";
+        container.className = "comparison-empty";
+        return;
+    }
+
+    const columns = [
+        { key: "driver", label: "Driver", type: "text" },
+        { key: "compound", label: "Compound", type: "text" },
+        { key: "start", label: "Start lap", type: "number" },
+        { key: "end", label: "End lap", type: "number" },
+        { key: "duration", label: "Laps", type: "number" },
+        { key: "average", label: "Average lap", type: "number" },
+        { key: "degradation", label: "Degradation (s/lap)", type: "number" }
+    ];
+
+    let sortKey = "start";
+    let sortDirection = 1;
+
+    const table = d3.select(container)
+        .append("table")
+        .attr("class", "comparison-table");
+
+    const thead = table.append("thead");
+    const tbody = table.append("tbody");
+
+    const headers = thead.append("tr")
+        .selectAll("th")
+        .data(columns)
+        .join("th");
+
+    headers.append("button")
+        .attr("type", "button")
+        .text(d => d.label)
+        .on("click", (event, column) => {
+            if (sortKey === column.key) {
+                sortDirection *= -1;
+            } else {
+                sortKey = column.key;
+                sortDirection = 1;
+            }
+
+            renderRows();
+        });
+
+    function formatDegradation(value) {
+        if (!Number.isFinite(value)) return "—";
+        return `${value > 0 ? "+" : ""}${value.toFixed(3)}`;
+    }
+
+    function renderRows() {
+        const sorted = [...stintRows].sort((a, b) => {
+            const aValue = a[sortKey];
+            const bValue = b[sortKey];
+
+            // I valori mancanti restano in fondo
+            if (aValue == null || !Number.isFinite(aValue) && typeof aValue === "number") {
+                return 1;
+            }
+            if (bValue == null || !Number.isFinite(bValue) && typeof bValue === "number") {
+                return -1;
+            }
+
+            const comparison = typeof aValue === "string"
+                ? aValue.localeCompare(bValue)
+                : aValue - bValue;
+
+            return comparison * sortDirection;
+        });
+
+        headers.select("button")
+            .text(d => {
+                const arrow = d.key === sortKey
+                    ? (sortDirection === 1 ? " ▲" : " ▼")
+                    : "";
+                return d.label + arrow;
+            });
+
+        const rows = tbody.selectAll("tr")
+            .data(sorted, d =>
+                `${d.stint.driverNumber}-${d.stint.stint_number}`
+            )
+            .join("tr")
+            .on("click", (event, d) => onStintClick(d.stint));
+
+        rows.each(function (row) {
+            const values = [
+                { value: row.driver },
+                {
+                    value: row.compound,
+                    className: "compound-cell",
+                    colour: compoundColors[row.compound] ?? compoundColors.UNKNOWN
+                },
+                { value: row.start },
+                { value: row.end },
+                { value: row.duration },
+                {
+                    value: Number.isFinite(row.average)
+                        ? formatTime(row.average)
+                        : "—"
+                },
+                {
+                    value: formatDegradation(row.degradation)
+                }
+            ];
+
+            d3.select(this)
+                .selectAll("td")
+                .data(values)
+                .join("td")
+                .attr("class", d => d.className ?? null)
+                .style("color", d => d.colour ?? null)
+                .text(d => d.value);
+        });
+    }
+
+    renderRows();
+}

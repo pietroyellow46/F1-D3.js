@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" href="https://logos-world.net/wp-content/uploads/2023/12/F1-Logo.png" />
+
+    <title>F1 Tyre Stint Explorer</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- D3.js -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+
+<body>
+
+    <header>
+
+        <h1>F1 Tyre Stint Explorer</h1>
+
+        <div class="controls">
+
+            <div class="control">
+                <label for="year">Season</label>
+                <select id="year"></select>
+            </div>
+
+            <div class="control">
+                <label for="grand-prix">Grand Prix</label>
+                <select id="grand-prix">
+                    <option value="">Select a Grand Prix</option>
+                </select>
+            </div>
+
+            <button id="load-race">
+                Load race
+            </button>
+
+        </div>
+
+        <p id="status"></p>
+
+    </header>
+
+
+    <main>
+
+        
+<section id="meeting-info" class="meeting-info" hidden>
+    <div class="meeting-info-header">
+        <img id="country-flag" alt="Bandiera del paese" hidden>
+        <h2 id="meeting-name"></h2>
+    </div>
+
+    <p id="meeting-location" class="meeting-location"></p>
+    <p id="meeting-dates" class="meeting-dates"></p>
+
+    <div class="similar-gps">
+    <h3>Gran Premi su circuiti simili</h3>
+    <p class="similar-gps-description">
+        Confronta altri Gran Premi su tracciati con caratteristiche simili.
+    </p>
+    <div id="similar-gps-list" class="similar-gps-list">
+        <p>Caricamento suggerimenti...</p>
+    </div>
+</div>
+
+    <div class="meeting-info-layout">
+        <div class="circuit-panel">
+            <img id="circuit-image" alt="Layout del circuito" hidden>
+
+            <div class="circuit-caption">
+                <h3 id="circuit-name">—</h3>
+            </div>
+        </div>
+
+        <div class="meeting-data-panel">
+            <h3>Informazioni sul Gran Premio</h3>
+
+            <div class="meeting-info-grid">
+                <div class="meeting-info-item">
+                    <span>Programma</span>
+                    <strong id="meeting-sessions">—</strong>
+                </div>
+
+                <div class="meeting-info-item">
+                    <span>Temperatura aria media</span>
+                    <strong id="air-temperature">—</strong>
+                </div>
+
+                <div class="meeting-info-item">
+                    <span>Temperatura pista media</span>
+                    <strong id="track-temperature">—</strong>
+                </div>
+
+                <div class="meeting-info-item">
+                    <span>Umidità media</span>
+                    <strong id="humidity">—</strong>
+                </div>
+
+                <div class="meeting-info-item">
+                    <span>Pioggia rilevata</span>
+                    <strong id="rainfall">—</strong>
+                </div>
+            </div>
+
+            <div id="circuit-characteristics">
+                <!-- Qui inseriremo le valutazioni Pirelli 1–5 -->
+            </div>
+        </div>
+    </div>
+
+
+    <div class="meeting-result">
+        <span>Ordine d'arrivo</span>
+        <p id="race-finish-order">Seleziona un Gran Premio</p>
+    </div>
+</section>
+
+
+
+        <!-- TIMELINE -->
+        <section id="stint-chart-container">
+
+            <h2>Tyre Strategies</h2>
+
+            <div id="stint-chart"></div>
+
+        </section>
+
+
+        <!-- CONFRONTO STINT -->
+        <section id="stint-comparison">
+            <h2>Stint Comparison</h2>
+            <p class="comparison-description">
+                Compare tyre compounds, stint lengths, average lap times and estimated degradation.
+                Click a column heading to sort or a row to view stint details.
+            </p>
+            <div id="stint-comparison-table"></div>
+        </section>
+
+
+        <!-- DETTAGLI STINT -->
+        <section id="stint-details">
+
+            <h2>Stint details</h2>
+
+            <p>
+                Select a stint to see its details.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <script type="module" src="js/app.js"></script>
+
+</body>
+
+</html>
