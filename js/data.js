@@ -59,11 +59,7 @@ export function prepareRace(data) {
 }
 
 
-/*
-========================================
-LAP DELLO STINT
-========================================
-*/
+// Lap dello stint
 
 export function getStintLaps(
     stint,
@@ -99,12 +95,8 @@ export function getStintLaps(
         )
         .sort((a, b) => a.lap - b.lap);
 
-    /*
-    ====================================
-    FILTRO 107%
-    ====================================
-    */
-
+    
+    // Filtro 107%
     if (!result.length)
         return [];
 
@@ -120,12 +112,7 @@ export function getStintLaps(
 }
 
 
-/*
-========================================
-SC / VSC / RED FLAG
-========================================
-*/
-
+//SC / VSC / RED FLAG
 function getNeutralizedLaps(events = []) {
     const laps = new Set();
 
@@ -173,11 +160,7 @@ function getNeutralizedLaps(events = []) {
 }
 
 
-/*
-========================================
-STATISTICHE
-========================================
-*/
+// STATISTICHE
 
 export function getStats(laps) {
     if (!laps.length)

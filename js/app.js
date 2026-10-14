@@ -450,7 +450,7 @@ async function loadMeetingInfo() {
     }
 
 
-    // Dati già presenti nell'oggetto meeting: nessuna richiesta extra.
+    // Dati già presenti nell'oggetto meeting: nessuna richiesta extra
     meetingName.textContent =
         meeting.meeting_name ||
         "Grand Prix";
@@ -506,7 +506,7 @@ async function loadMeetingInfo() {
 
     let sessions;
 
-    // 1. Recupera le sessioni del weekend.
+    // 1. Recupera le sessioni del weekend
     try {
         sessions = await getMeetingSessions(meeting.meeting_key);
 
@@ -542,8 +542,7 @@ async function loadMeetingInfo() {
         return;
     }
 
-    // 2. Risultati e meteo sono indipendenti:
-    // un errore in uno non deve cancellare l'altro.
+    // 2. Risultati e meteo sono indipendenti
     const [resultsOutcome, driversOutcome, weatherOutcome] =
         await Promise.allSettled([
             getSessionResults(raceSession.session_key),
@@ -553,8 +552,7 @@ async function loadMeetingInfo() {
 
     if (requestId !== infoRequestId) return;
 
-    // 3. Ordine d'arrivo.
-
+    // 3. Ordine d'arrivo
     if (
         resultsOutcome.status === "fulfilled" &&
         driversOutcome.status === "fulfilled"
@@ -707,14 +705,14 @@ async function loadRace() {
 
         const finalPositionByDriver = new Map();
 
-[...(race.positions ?? [])]
-    .sort((a, b) => new Date(a.date) - new Date(b.date))
-    .forEach(p => {
-        finalPositionByDriver.set(
-            Number(p.driver_number),
-            Number(p.position)
-        );
-    });
+        [...(race.positions ?? [])]
+            .sort((a, b) => new Date(a.date) - new Date(b.date))
+            .forEach(p => {
+                finalPositionByDriver.set(
+                    Number(p.driver_number),
+                    Number(p.position)
+                );
+            });
 
         // Prepara le statistiche comparative di ogni stint
         const comparisonRows = race.stints.map(stint => {
@@ -723,7 +721,7 @@ async function loadRace() {
                 race.laps,
                 race.raceControl
             );
-          
+
 
             const stats = getStats(laps);
             const degradation = getDegradation(laps);
@@ -748,8 +746,8 @@ async function loadRace() {
                 driver: stint.acronym,
                 compound,
                 position: finalPositionByDriver.get(
-        Number(stint.driverNumber)
-    ) ?? Infinity,
+                    Number(stint.driverNumber)
+                ) ?? Infinity,
                 start: stint.start,
                 end: stint.end,
                 duration: stint.end - stint.start + 1,
@@ -760,8 +758,8 @@ async function loadRace() {
         });
 
         comparisonRows.sort((a, b) =>
-    a.position - b.position || a.start - b.start
-);
+            a.position - b.position || a.start - b.start
+        );
 
         if (
             requestId !== raceRequestId ||

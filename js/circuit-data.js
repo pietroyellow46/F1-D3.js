@@ -10,9 +10,7 @@ export const characteristicLabels = {
     downforce: "Downforce"
 };
 
-// Valutazioni nell'ordine:
-// trazione, stress gomme, grip, frenata,
-// abrasività, carico laterale, evoluzione pista, carico aerodinamico.
+// Valutazioni nell'ordine: trazione, stress gomme, grip, frenata, abrasività, carico laterale, evoluzione pista, carico aerodinamico.
 const circuitCharacteristics = {
     // Bahrain
     63: {

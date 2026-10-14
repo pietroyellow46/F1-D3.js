@@ -8,13 +8,7 @@ const compoundColors = {
 };
 
 
-/*
-========================================
-TIMELINE
-========================================
-*/
-
-
+//TIMELINE
 export function drawTimeline(container, data, onStintClick) {
     container.innerHTML = "";
 
@@ -46,9 +40,8 @@ export function drawTimeline(container, data, onStintClick) {
         .attr("width", width)
         .attr("height", height);
 
-    // Una casella orizzontale per ogni giro:
-    // il dominio arriva a maxLap + 1 per includere
-    // correttamente la fine dell'ultimo stint.
+    // Una casella orizzontale per ogni giro: il dominio arriva
+    // a maxLap + 1 per includere correttamente la fine dell'ultimo stint
     const x = d3.scaleLinear()
         .domain([1, maxLap + 1])
         .range([margin.left, width - margin.right]);
@@ -205,11 +198,7 @@ function drawCompoundLegend(container) {
 }
 
 
-/*
-========================================
-DETTAGLI STINT
-========================================
-*/
+// DETTAGLI STINT
 export function showStintDetails(
     container,
     stint,
@@ -285,11 +274,7 @@ function stat(label, value) {
 }
 
 
-/*
-========================================
-LAP TIME CHART
-========================================
-*/
+// LAP TIME CHART
 function drawLapChart(
     container,
     laps,
@@ -518,8 +503,7 @@ function getRaceEventOverlays(events = [], firstLap, lastLap) {
             text.includes("clear");
 
         if (begins) {
-            // Se cambia il regime, chiudi il precedente prima
-            // del giro in cui inizia quello nuovo.
+            // Se cambia il regime, chiudi il precedente prima del giro in cui inizia quello nuovo
             if (active) {
                 const endLap = active.label === type
                     ? event.lap
@@ -685,7 +669,6 @@ export function drawStintComparison(
         .text(d => d.label)
         .on("click", (event, column) => {
             if (sortKey !== column.key) {
-                // Nuova colonna: crescente.
                 sortKey = column.key;
                 sortDirection = 1;
                 clickCount = 1;
@@ -693,10 +676,10 @@ export function drawStintComparison(
                 clickCount++;
 
                 if (clickCount === 2) {
-                    // Secondo clic: decrescente.
+                    // Secondo clic: decrescente
                     sortDirection = -1;
                 } else {
-                    // Terzo clic: ordine originale.
+                    // Terzo clic: ordine originale
                     sortKey = null;
                     sortDirection = 1;
                     clickCount = 0;
@@ -716,7 +699,7 @@ export function drawStintComparison(
         const selectedDriver = driverSelect.property("value");
         const selectedCompound = compoundSelect.property("value");
 
-        // Applica entrambi i filtri.
+        // Applica entrambi i filtri
         let filtered = originalRows.filter(row => {
             const matchesDriver =
                 !selectedDriver ||
@@ -729,7 +712,7 @@ export function drawStintComparison(
             return matchesDriver && matchesCompound;
         });
 
-        // Ordina soltanto le righe filtrate.
+        // Ordina soltanto le righe filtrate
         let displayedRows = [...filtered];
 
         if (sortKey !== null) {
@@ -761,7 +744,7 @@ export function drawStintComparison(
             });
         }
 
-        // Aggiorna le frecce delle intestazioni.
+        // Aggiorna le frecce delle intestazioni
         headers.select("button")
             .text(column => {
                 if (column.key !== sortKey) {
@@ -776,7 +759,7 @@ export function drawStintComparison(
             `${displayedRows.length} of ${originalRows.length} stints`
         );
 
-        // Aggiorna le righe della tabella.
+        // Aggiorna le righe della tabella
         const rows = tbody.selectAll("tr")
             .data(
                 displayedRows,
@@ -822,7 +805,7 @@ export function drawStintComparison(
         });
     }
 
-    // Aggiorna la tabella quando cambia un filtro.
+    // Aggiorna la tabella quando cambia un filtro
     driverSelect.on("change", renderRows);
     compoundSelect.on("change", renderRows);
 

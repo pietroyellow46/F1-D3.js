@@ -49,8 +49,7 @@ async function fetchWithRetry(endpoint) {
                 response.headers.get("Retry-After")
             );
 
-            // Se il server comunica un'attesa, rispettala.
-            // Altrimenti usa 1, 2, 4 e 8 secondi.
+            // Se il server comunica un'attesa, rispettala altrimenti usa 1, 2, 4 e 8 secondi.
             const delay = Number.isFinite(retryAfter) && retryAfter > 0
                 ? retryAfter * 1000
                 : 1000 * (2 ** attempt);
