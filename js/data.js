@@ -29,23 +29,22 @@ export function prepareRace(data) {
         }));
 
     const stints = data.stints
-        .map(s => ({
-            ...s,
+        .map(s => {
+            const rawStart = Number(s.lap_start);
+            const rawEnd = Number(s.lap_end);
+            const start = Math.max(1, rawStart || 1);
+            const end = Math.max(start, rawEnd || start);
 
-            start:
-                Number(s.lap_start),
-
-            end:
-                Number(s.lap_end),
-
-            driverNumber:
-                s.driver_number,
-
-            acronym:
-                drivers.get(
+            return {
+                ...s,
+                start,
+                end,
+                driverNumber: s.driver_number,
+                acronym: drivers.get(
                     s.driver_number
                 )?.name_acronym
-        }))
+            };
+        })
         .filter(s =>
             Number.isFinite(s.start) &&
             Number.isFinite(s.end) &&

@@ -48,77 +48,73 @@
 
     <main>
 
-        
-<section id="meeting-info" class="meeting-info" hidden>
-    <div class="meeting-info-header">
-        <img id="country-flag" alt="Bandiera del paese" hidden>
-        <h2 id="meeting-name"></h2>
-    </div>
 
-    <p id="meeting-location" class="meeting-location"></p>
-    <p id="meeting-dates" class="meeting-dates"></p>
-
-    <div class="similar-gps">
-    <h3>Gran Premi su circuiti simili</h3>
-    <p class="similar-gps-description">
-        Confronta altri Gran Premi su tracciati con caratteristiche simili.
-    </p>
-    <div id="similar-gps-list" class="similar-gps-list">
-        <p>Caricamento suggerimenti...</p>
-    </div>
-</div>
-
-    <div class="meeting-info-layout">
-        <div class="circuit-panel">
-            <img id="circuit-image" alt="Layout del circuito" hidden>
-
-            <div class="circuit-caption">
-                <h3 id="circuit-name">—</h3>
+        <section id="meeting-info" class="meeting-info" hidden>
+            <div class="meeting-info-header">
+                <img id="country-flag" alt="Country flag" hidden>
+                <h2 id="meeting-name"></h2>
             </div>
-        </div>
 
-        <div class="meeting-data-panel">
-            <h3>Informazioni sul Gran Premio</h3>
+            <p id="meeting-location" class="meeting-location"></p>
+            <p id="meeting-dates" class="meeting-dates"></p>
 
-            <div class="meeting-info-grid">
-                <div class="meeting-info-item">
-                    <span>Programma</span>
-                    <strong id="meeting-sessions">—</strong>
-                </div>
-
-                <div class="meeting-info-item">
-                    <span>Temperatura aria media</span>
-                    <strong id="air-temperature">—</strong>
-                </div>
-
-                <div class="meeting-info-item">
-                    <span>Temperatura pista media</span>
-                    <strong id="track-temperature">—</strong>
-                </div>
-
-                <div class="meeting-info-item">
-                    <span>Umidità media</span>
-                    <strong id="humidity">—</strong>
-                </div>
-
-                <div class="meeting-info-item">
-                    <span>Pioggia rilevata</span>
-                    <strong id="rainfall">—</strong>
+            <div class="similar-gps">
+                <h3>Grand Prix races on similar circuits</h3>
+                <p class="similar-gps-description">
+                    Compare other Grand Prix races on circuits with similar characteristics.
+                </p>
+                <div id="similar-gps-list" class="similar-gps-list">
+                    <p>Loading suggestions...</p>
                 </div>
             </div>
 
-            <div id="circuit-characteristics">
-                <!-- Qui inseriremo le valutazioni Pirelli 1–5 -->
+            <div class="meeting-info-layout">
+                <div class="circuit-panel">
+                    <img id="circuit-image" alt="Layout of the circuit" hidden>
+                </div>
+
+                <div class="meeting-data-panel">
+                    <h3>Grand Prix Information</h3>
+
+                    <div class="meeting-info-grid">
+                        <div class="meeting-info-item">
+                            <span>Program</span>
+                            <strong id="meeting-sessions">—</strong>
+                        </div>
+
+                        <div class="meeting-info-item">
+                            <span>Average air temperature</span>
+                            <strong id="air-temperature">—</strong>
+                        </div>
+
+                        <div class="meeting-info-item">
+                            <span>Average track temperature</span>
+                            <strong id="track-temperature">—</strong>
+                        </div>
+
+                        <div class="meeting-info-item">
+                            <span>Average humidity</span>
+                            <strong id="humidity">—</strong>
+                        </div>
+
+                        <div class="meeting-info-item">
+                            <span>Rainfall recorded</span>
+                            <strong id="rainfall">—</strong>
+                        </div>
+                    </div>
+
+                    <div id="circuit-characteristics">
+                        <!-- Qui inseriremo le valutazioni Pirelli 1–5 -->
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
 
 
-    <div class="meeting-result">
-        <span>Ordine d'arrivo</span>
-        <p id="race-finish-order">Seleziona un Gran Premio</p>
-    </div>
-</section>
+            <div class="meeting-result">
+                <span>Finish order</span>
+                <p id="race-finish-order">Select a Grand Prix</p>
+            </div>
+        </section>
 
 
 
@@ -133,14 +129,28 @@
 
 
         <!-- CONFRONTO STINT -->
-        <section id="stint-comparison">
-            <h2>Stint Comparison</h2>
-            <p class="comparison-description">
-                Compare tyre compounds, stint lengths, average lap times and estimated degradation.
-                Click a column heading to sort or a row to view stint details.
-            </p>
-            <div id="stint-comparison-table"></div>
+
+
+        <section id="stint-comparison" class="comparison-section">
+
+            <button id="toggle-comparison" class="comparison-toggle" type="button" aria-expanded="false"
+                aria-controls="stint-comparison-content">
+                <span class="comparison-toggle-text">
+                    <span class="comparison-title">Stint Comparison</span>
+                    <span class="comparison-subtitle">
+                        Compare tyre strategies and lap-time performance
+                    </span>
+                </span>
+
+                <span class="comparison-arrow" aria-hidden="true">⌄</span>
+            </button>
+
+            <div id="stint-comparison-content" hidden>
+                <div id="stint-comparison-table"></div>
+            </div>
+
         </section>
+
 
 
         <!-- DETTAGLI STINT -->

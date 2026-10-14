@@ -365,9 +365,9 @@ function drawLapChart(
         ))
         .attr("height", height - margin.top - margin.bottom)
         .attr("fill", d =>
-    d.label === "VSC" ? "#36a2eb" : "#e0a32e"
-)
-.attr("opacity", 0.25)
+            d.label === "VSC" ? "#36a2eb" : "#e0a32e"
+        )
+        .attr("opacity", 0.25)
 
 
 
@@ -467,18 +467,19 @@ function getRaceEventOverlays(events = [], firstLap, lastLap) {
         const text = event.text;
 
         // Bandiera rossa: interrompe la neutralizzazione in corso
-const isSessionEnd =
-    text.includes("session finished") ||
-    text.includes("session ended") ||
-    text.includes("chequered flag") ||
-    text.includes("checkered flag") ||
-    text.includes("race finished") ||
-    text.includes("race ended");
+        const isSessionEnd =
+            text.includes("session finished") ||
+            text.includes("session ended") ||
+            text.includes("chequered flag") ||
+            text.includes("checkered flag") ||
+            text.includes("race finished") ||
+            text.includes("race ended");
 
-if (
-    (text.includes("red flag") || text.includes("red_flag")) &&
-    !isSessionEnd
-) {            if (event.lap >= firstLap && event.lap <= lastLap) {
+        if (
+            (text.includes("red flag") || text.includes("red_flag")) &&
+            !isSessionEnd
+        ) {
+            if (event.lap >= firstLap && event.lap <= lastLap) {
                 result.push({
                     type: "red-flag",
                     lap: event.lap,

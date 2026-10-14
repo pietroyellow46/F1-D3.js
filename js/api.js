@@ -56,7 +56,7 @@ async function fetchWithRetry(endpoint) {
                 : 1000 * (2 ** attempt);
 
             console.warn(
-                `OpenF1 429 su ${endpoint}. Nuovo tentativo tra ${delay} ms.`
+                `OpenF1 429 on ${endpoint}. Retrying in ${delay} ms.`
             );
 
             await wait(delay);

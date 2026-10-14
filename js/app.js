@@ -49,7 +49,7 @@ const circuitCharacteristics =
     document.querySelector("#circuit-characteristics");
 
 
-    
+
 const meetingInfo = document.querySelector("#meeting-info");
 const meetingName = document.querySelector("#meeting-name");
 const meetingLocation = document.querySelector("#meeting-location");
@@ -60,11 +60,29 @@ const airTemperature = document.querySelector("#air-temperature");
 const trackTemperature = document.querySelector("#track-temperature");
 const humidity = document.querySelector("#humidity");
 const rainfall = document.querySelector("#rainfall");
-const raceFinishOrder =    document.querySelector("#race-finish-order");
+const raceFinishOrder = document.querySelector("#race-finish-order");
 const comparisonTable = document.querySelector("#stint-comparison-table");
 const countryFlag = document.querySelector("#country-flag");
 
 const circuitImage = document.querySelector("#circuit-image");
+
+
+const toggleComparison = document.querySelector("#toggle-comparison");
+const comparisonContent = document.querySelector(
+    "#stint-comparison-content"
+);
+
+toggleComparison.addEventListener("click", () => {
+    const isOpening = comparisonContent.hidden;
+
+    comparisonContent.hidden = !isOpening;
+
+    toggleComparison.setAttribute(
+        "aria-expanded",
+        String(isOpening)
+    );
+});
+
 
 let currentMeetings = [];
 let infoRequestId = 0;
@@ -85,11 +103,12 @@ function clearRaceVisuals() {
         </p>
     `;
 
-const comparisonTable = document.querySelector("#stint-comparison-table");
+    const comparisonTable = document.querySelector("#stint-comparison-table");
 
-if (comparisonTable) {
-    comparisonTable.innerHTML = "";
-}}
+    if (comparisonTable) {
+        comparisonTable.innerHTML = "";
+    }
+}
 
 
 const currentYear =
@@ -200,11 +219,11 @@ async function renderSimilarGps(meeting, requestId) {
 
     if (!similarCircuits?.length) {
         container.innerHTML =
-            '<p class="similar-gps-empty">Nessun suggerimento disponibile.</p>';
+            '<p class="similar-gps-empty">No suggestions available.</p>';
         return;
     }
 
-    container.innerHTML = "<p>Caricamento suggerimenti...</p>";
+    container.innerHTML = "<p>Loading suggestions...</p>";
 
     try {
         const year = Number(meeting.year);
@@ -238,7 +257,7 @@ async function renderSimilarGps(meeting, requestId) {
 
         if (!suggestions.length) {
             container.innerHTML =
-                '<p class="similar-gps-empty">Nessun GP simile trovato per quest’anno o per il precedente.</p>';
+                '<p class="similar-gps-empty">No similar races found for this year or the previous year.</p>';
             return;
         }
 
@@ -270,9 +289,9 @@ async function renderSimilarGps(meeting, requestId) {
     } catch (error) {
         if (requestId !== infoRequestId) return;
 
-        console.error("Errore nel caricamento dei GP simili:", error);
+        console.error("Error loading similar GPs:", error);
         container.innerHTML =
-            '<p class="similar-gps-empty">Impossibile caricare i suggerimenti.</p>';
+            '<p class="similar-gps-empty">Unable to load suggestions.</p>';
     }
 }
 
@@ -297,7 +316,7 @@ async function yearSelectTo(meeting) {
     );
 
     if (!selectedMeeting) {
-        console.error("GP simile non trovato nell'anno selezionato:", meeting);
+        console.error("Similar GP not found for the selected year:", meeting);
         return;
     }
 
@@ -316,19 +335,22 @@ async function yearSelectTo(meeting) {
 function clearRaceVisualizations() {
     clearRaceVisuals();
 
-    const comparison = document.querySelector(
-        "#stint-comparison, #stint-comparison-chart, .stint-comparison"
+    const comparisonContent = document.querySelector(
+        "#stint-comparison-content"
     );
 
-    if (comparison) {
-        comparison.hidden = false;
+    const toggleComparison = document.querySelector(
+        "#toggle-comparison"
+    );
+
+    if (comparisonContent) {
+        comparisonContent.hidden = true;
     }
 
-    document.querySelectorAll(
-        "#stint-comparison-panel, #comparison-panel"
-    ).forEach(panel => {
-        panel.hidden = false;
-    });
+    if (toggleComparison) {
+        toggleComparison.textContent = "Show stint comparison";
+        toggleComparison.setAttribute("aria-expanded", "false");
+    }
 }
 
 
@@ -342,13 +364,21 @@ async function loadMeetings() {
     try {
         const meetings = await getMeetings(year.value);
 
+
+        const now = new Date();
+
         currentMeetings = meetings
-            .filter(m => !isPreSeasonTest(m))
+            .filter(m =>
+                !isPreSeasonTest(m) &&
+                !m.is_cancelled &&
+                new Date(m.date_end) < now
+            )
             .sort(
                 (a, b) =>
                     new Date(a.date_start) -
                     new Date(b.date_start)
             );
+
 
         grandPrix.innerHTML = currentMeetings
             .map(m =>
@@ -359,8 +389,8 @@ async function loadMeetings() {
             .join("");
 
         if (currentMeetings.length > 0) {
-    grandPrix.value = String(currentMeetings[0].meeting_key);
-}
+            grandPrix.value = String(currentMeetings[0].meeting_key);
+        }
     } catch (error) {
         grandPrix.innerHTML = "<option>Error</option>";
         console.error(error);
@@ -384,54 +414,29 @@ async function loadMeetingInfo() {
 
     meetingInfo.hidden = false;
 
-    // Dati già presenti nell'oggetto meeting: nessuna richiesta extra.
-    meetingName.textContent =
-        meeting.meeting_name ||
-        "Gran Premio";
+    const characteristics = getCircuitCharacteristics(meeting);
 
-    meetingLocation.textContent = [
-        meeting.location,
-        meeting.country_name
-    ].filter(Boolean).join(", ") || "Località non disponibile";
+    if (!characteristics) {
+        console.warn(
+            "Missing evaluations:",
+            meeting.circuit_short_name,
+            "circuit_key:",
+            meeting.circuit_key
+        );
 
-    countryFlag.hidden = !meeting.country_flag;
-
-    if (meeting.country_flag) {
-        countryFlag.src = meeting.country_flag;
-        countryFlag.alt = `Bandiera ${meeting.country_name || ""}`;
+        circuitCharacteristics.innerHTML =
+            "<p class='characteristics-empty'>Evaluations not available for this circuit.</p>";
     } else {
-        countryFlag.removeAttribute("src");
-    }
-
-    circuitName.textContent =
-        meeting.circuit_short_name || "Non disponibile";
-
-    
-const characteristics = getCircuitCharacteristics(meeting);
-
-if (!characteristics) {
-    console.warn(
-        "Valutazioni mancanti:",
-        meeting.circuit_short_name,
-        "circuit_key:",
-        meeting.circuit_key
-    );
-}
-
-if (!characteristics) {
-    circuitCharacteristics.innerHTML =
-        "<p class='characteristics-empty'>Valutazioni non disponibili per questo circuito.</p>";
-} else {
-    circuitCharacteristics.innerHTML = `
-        <h3>Caratteristiche Pirelli</h3>
+        circuitCharacteristics.innerHTML = `
+        <h3>Circuit characteristics</h3>
         <div class="characteristics-list">
             ${Object.entries(characteristicLabels).map(([key, label]) => {
-                const value = characteristics[key];
+            const value = characteristics[key];
 
-                return `
+            return `
                     <div class="characteristic-row">
                         <span>${label}</span>
-                        <div class="rating" aria-label="${value} su 5">
+                        <div class="rating" aria-label="${value} out of 5">
                             ${[1, 2, 3, 4, 5].map(level => `
                                 <span class="rating-segment ${level <= value ? "active" : ""}"></span>
                             `).join("")}
@@ -439,11 +444,30 @@ if (!characteristics) {
                         <strong>${value}/5</strong>
                     </div>
                 `;
-            }).join("")}
+        }).join("")}
         </div>
     `;
-}
+    }
 
+
+    // Dati già presenti nell'oggetto meeting: nessuna richiesta extra.
+    meetingName.textContent =
+        meeting.meeting_name ||
+        "Grand Prix";
+
+    meetingLocation.textContent = [
+        meeting.location,
+        meeting.country_name
+    ].filter(Boolean).join(", ") || "Location not available";
+
+    countryFlag.hidden = !meeting.country_flag;
+
+    if (meeting.country_flag) {
+        countryFlag.src = meeting.country_flag;
+        countryFlag.alt = `Flag ${meeting.country_name || ""}`;
+    } else {
+        countryFlag.removeAttribute("src");
+    }
 
     circuitImage.hidden = !meeting.circuit_image;
 
@@ -471,14 +495,14 @@ if (!characteristics) {
     meetingDates.textContent = [
         formatDate(meeting.date_start),
         formatDate(meeting.date_end)
-    ].filter(Boolean).join(" – ") || "Date non disponibili";
+    ].filter(Boolean).join(" – ") || "Date not available";
 
-    meetingSessions.textContent = "Caricamento...";
-    airTemperature.textContent = "Caricamento...";
-    trackTemperature.textContent = "Caricamento...";
-    humidity.textContent = "Caricamento...";
-    rainfall.textContent = "Caricamento...";
-    raceFinishOrder.textContent = "Caricamento...";
+    meetingSessions.textContent = "Loading...";
+    airTemperature.textContent = "Loading...";
+    trackTemperature.textContent = "Loading...";
+    humidity.textContent = "Loading...";
+    rainfall.textContent = "Loading...";
+    raceFinishOrder.textContent = "Loading...";
 
     let sessions;
 
@@ -492,16 +516,16 @@ if (!characteristics) {
             ...new Set(
                 sessions.map(s => s.session_name).filter(Boolean)
             )
-        ].join(", ") || "Non disponibili";
+        ].join(", ") || "Not available";
     } catch (error) {
-        console.error("Errore nel caricamento delle sessioni:", error);
-        meetingSessions.textContent = "Non disponibili";
-        raceFinishOrder.textContent = "Risultati non disponibili";
+        console.error("Error loading sessions:", error);
+        meetingSessions.textContent = "Not available";
+        raceFinishOrder.textContent = "Results not available";
 
-        airTemperature.textContent = "Non disponibile";
-        trackTemperature.textContent = "Non disponibile";
-        humidity.textContent = "Non disponibile";
-        rainfall.textContent = "Non disponibile";
+        airTemperature.textContent = "Not available";
+        trackTemperature.textContent = "Not available";
+        humidity.textContent = "Not available";
+        rainfall.textContent = "Not available";
         return;
     }
 
@@ -510,11 +534,11 @@ if (!characteristics) {
     );
 
     if (!raceSession) {
-        raceFinishOrder.textContent = "Sessione Race non disponibile";
-        airTemperature.textContent = "Non disponibile";
-        trackTemperature.textContent = "Non disponibile";
-        humidity.textContent = "Non disponibile";
-        rainfall.textContent = "Non disponibile";
+        raceFinishOrder.textContent = "Race session not available";
+        airTemperature.textContent = "Not available";
+        trackTemperature.textContent = "Not available";
+        humidity.textContent = "Not available";
+        rainfall.textContent = "Not available";
         return;
     }
 
@@ -530,6 +554,7 @@ if (!characteristics) {
     if (requestId !== infoRequestId) return;
 
     // 3. Ordine d'arrivo.
+
     if (
         resultsOutcome.status === "fulfilled" &&
         driversOutcome.status === "fulfilled"
@@ -544,10 +569,10 @@ if (!characteristics) {
             ])
         );
 
-        raceFinishOrder.textContent = results
+        const finishers = results
             .filter(result =>
-                Number.isFinite(Number(result.position)) &&
-                result.position !== null
+                result.position !== null &&
+                Number.isFinite(Number(result.position))
             )
             .sort((a, b) => Number(a.position) - Number(b.position))
             .map(result => {
@@ -556,18 +581,30 @@ if (!characteristics) {
                     `#${result.driver_number}`;
 
                 return `${result.position}. ${acronym}`;
-            })
-            .join("   ") || "Risultati non disponibili";
+            });
+
+        raceFinishOrder.replaceChildren();
+
+        if (finishers.length > 0) {
+            finishers.forEach(text => {
+                const item = document.createElement("span");
+                item.textContent = text;
+                raceFinishOrder.appendChild(item);
+            });
+        } else {
+            raceFinishOrder.textContent = "Results not available";
+        }
     } else {
         console.error(
-            "Errore risultati:",
+            "Error loading results:",
             resultsOutcome.status === "rejected"
                 ? resultsOutcome.reason
                 : driversOutcome.reason
         );
 
-        raceFinishOrder.textContent = "Risultati non disponibili";
+        raceFinishOrder.textContent = "Results not available";
     }
+
 
     // 4. Meteo: gestito indipendentemente dai risultati.
     if (weatherOutcome.status === "fulfilled") {
@@ -585,7 +622,7 @@ if (!characteristics) {
 
             return values.length
                 ? values.reduce((sum, value) => sum + value, 0)
-                    / values.length
+                / values.length
                 : null;
         };
 
@@ -593,7 +630,7 @@ if (!characteristics) {
             const value = average(key);
 
             return value === null
-                ? "Non disponibile"
+                ? "Not available"
                 : `${value.toFixed(1)}${suffix}`;
         };
 
@@ -617,15 +654,15 @@ if (!characteristics) {
             .map(Number);
 
         rainfall.textContent = rainValues.length
-            ? (rainValues.some(value => value > 0) ? "Sì" : "No")
-            : "Non disponibile";
+            ? (rainValues.some(value => value > 0) ? "Yes" : "No")
+            : "Not available";
     } else {
-        console.error("Errore nel caricamento del meteo:", weatherOutcome.reason);
+        console.error("Error loading weather data:", weatherOutcome.reason);
 
-        airTemperature.textContent = "Non disponibile";
-        trackTemperature.textContent = "Non disponibile";
-        humidity.textContent = "Non disponibile";
-        rainfall.textContent = "Non disponibile";
+        airTemperature.textContent = "Not available";
+        trackTemperature.textContent = "Not available";
+        humidity.textContent = "Not available";
+        rainfall.textContent = "Not available";
     }
 }
 
@@ -709,26 +746,26 @@ async function loadRace() {
         });
 
         if (
-    requestId !== raceRequestId ||
-    selectedMeeting !== grandPrix.value ||
-    selectedYear !== year.value
-) return;
+            requestId !== raceRequestId ||
+            selectedMeeting !== grandPrix.value ||
+            selectedYear !== year.value
+        ) return;
 
         const comparisonContainer = document.querySelector("#stint-comparison-table");
 
-if (!comparisonContainer) {
-    console.error(
-        "Stint comparison: elemento #stint-comparison-table non trovato in index.html"
-    );
-} else {
-    comparisonContainer.replaceChildren();
+        if (!comparisonContainer) {
+            console.error(
+                "Stint comparison: elemento #stint-comparison-table non trovato in index.html"
+            );
+        } else {
+            comparisonContainer.replaceChildren();
 
-    drawStintComparison(
-        comparisonContainer,
-        comparisonRows,
-        showStint
-    );
-}
+            drawStintComparison(
+                comparisonContainer,
+                comparisonRows,
+                showStint
+            );
+        }
 
         details.innerHTML = `
             <h2>Stint details</h2>

@@ -1,13 +1,13 @@
 
 export const characteristicLabels = {
-    traction: "Trazione",
-    tyreStress: "Stress sugli pneumatici",
-    asphaltGrip: "Grip dell'asfalto",
-    braking: "Frenata",
-    asphaltAbrasion: "Abrasività dell'asfalto",
-    lateral: "Carico laterale",
-    trackEvolution: "Evoluzione della pista",
-    downforce: "Carico aerodinamico"
+    traction: "Traction",
+    tyreStress: "Tyre Stress",
+    asphaltGrip: "Asphalt Grip",
+    braking: "Braking",
+    asphaltAbrasion: "Asphalt Abrasion",
+    lateral: "Lateral Load",
+    trackEvolution: "Track Evolution",
+    downforce: "Downforce"
 };
 
 // Valutazioni nell'ordine:
