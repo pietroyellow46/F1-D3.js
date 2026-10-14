@@ -576,12 +576,7 @@ function formatTime(seconds) {
 }
 
 
-/*
-========================================
-STINT COMPARISON TABLE
-========================================
-*/
-
+// STINT COMPARISON TABLE
 export function drawStintComparison(
     container,
     stintRows,
@@ -596,20 +591,85 @@ export function drawStintComparison(
     }
 
     const columns = [
-        { key: "driver", label: "Driver", type: "text" },
-        { key: "compound", label: "Compound", type: "text" },
-        { key: "start", label: "Start lap", type: "number" },
-        { key: "end", label: "End lap", type: "number" },
-        { key: "duration", label: "Laps", type: "number" },
-        { key: "average", label: "Average lap", type: "number" },
-        { key: "degradation", label: "Degradation (s/lap)", type: "number" }
+        { key: "driver", label: "Driver" },
+        { key: "compound", label: "Compound" },
+        { key: "start", label: "Start lap" },
+        { key: "end", label: "End lap" },
+        { key: "duration", label: "Laps" },
+        { key: "average", label: "Average lap" },
+        { key: "degradation", label: "Degradation (s/lap)" }
     ];
 
-    let sortKey = "start";
-    let sortDirection = 1;
+    const originalRows = [...stintRows];
 
-    const table = d3.select(container)
-        .append("table")
+    let sortKey = null;
+    let sortDirection = 1;
+    let clickCount = 0;
+
+    const root = d3.select(container);
+
+    // FILTRI
+    const filters = root.append("div")
+        .attr("class", "comparison-filters");
+
+    const driverFilter = filters.append("label")
+        .attr("class", "comparison-filter")
+        .text("Driver ");
+
+    const driverSelect = driverFilter.append("select")
+        .attr("aria-label", "Filter by driver");
+
+    driverSelect.append("option")
+        .attr("value", "")
+        .text("All drivers");
+
+    [...new Set(stintRows.map(d => d.driver))]
+        .filter(Boolean)
+        .sort((a, b) => a.localeCompare(b))
+        .forEach(driver => {
+            driverSelect.append("option")
+                .attr("value", driver)
+                .text(driver);
+        });
+
+    const compoundFilter = filters.append("label")
+        .attr("class", "comparison-filter")
+        .text("Compound ");
+
+    const compoundSelect = compoundFilter.append("select")
+        .attr("aria-label", "Filter by compound");
+
+    compoundSelect.append("option")
+        .attr("value", "")
+        .text("All compounds");
+
+    const compounds = [
+        "SOFT",
+        "MEDIUM",
+        "HARD",
+        "INTERMEDIATE",
+        "WET",
+        "UNKNOWN"
+    ];
+
+    compounds
+        .filter(compound =>
+            stintRows.some(d => d.compound === compound)
+        )
+        .forEach(compound => {
+            compoundSelect.append("option")
+                .attr("value", compound)
+                .text(
+                    compound.charAt(0) +
+                    compound.slice(1).toLowerCase()
+                );
+        });
+
+    const resultCount = filters.append("span")
+        .attr("class", "comparison-count");
+
+    // TABELLA
+    const table = root.append("table")
         .attr("class", "comparison-table");
 
     const thead = table.append("thead");
@@ -624,11 +684,23 @@ export function drawStintComparison(
         .attr("type", "button")
         .text(d => d.label)
         .on("click", (event, column) => {
-            if (sortKey === column.key) {
-                sortDirection *= -1;
-            } else {
+            if (sortKey !== column.key) {
+                // Nuova colonna: crescente.
                 sortKey = column.key;
                 sortDirection = 1;
+                clickCount = 1;
+            } else {
+                clickCount++;
+
+                if (clickCount === 2) {
+                    // Secondo clic: decrescente.
+                    sortDirection = -1;
+                } else {
+                    // Terzo clic: ordine originale.
+                    sortKey = null;
+                    sortDirection = 1;
+                    clickCount = 0;
+                }
             }
 
             renderRows();
@@ -636,42 +708,85 @@ export function drawStintComparison(
 
     function formatDegradation(value) {
         if (!Number.isFinite(value)) return "—";
+
         return `${value > 0 ? "+" : ""}${value.toFixed(3)}`;
     }
 
     function renderRows() {
-        const sorted = [...stintRows].sort((a, b) => {
-            const aValue = a[sortKey];
-            const bValue = b[sortKey];
+        const selectedDriver = driverSelect.property("value");
+        const selectedCompound = compoundSelect.property("value");
 
-            // I valori mancanti restano in fondo
-            if (aValue == null || !Number.isFinite(aValue) && typeof aValue === "number") {
-                return 1;
-            }
-            if (bValue == null || !Number.isFinite(bValue) && typeof bValue === "number") {
-                return -1;
-            }
+        // Applica entrambi i filtri.
+        let filtered = originalRows.filter(row => {
+            const matchesDriver =
+                !selectedDriver ||
+                row.driver === selectedDriver;
 
-            const comparison = typeof aValue === "string"
-                ? aValue.localeCompare(bValue)
-                : aValue - bValue;
+            const matchesCompound =
+                !selectedCompound ||
+                row.compound === selectedCompound;
 
-            return comparison * sortDirection;
+            return matchesDriver && matchesCompound;
         });
 
+        // Ordina soltanto le righe filtrate.
+        let displayedRows = [...filtered];
+
+        if (sortKey !== null) {
+            displayedRows.sort((a, b) => {
+                const aValue = a[sortKey];
+                const bValue = b[sortKey];
+
+                const aMissing =
+                    aValue == null ||
+                    (typeof aValue === "number" &&
+                        !Number.isFinite(aValue));
+
+                const bMissing =
+                    bValue == null ||
+                    (typeof bValue === "number" &&
+                        !Number.isFinite(bValue));
+
+                // I valori mancanti restano in fondo.
+                if (aMissing && bMissing) return 0;
+                if (aMissing) return 1;
+                if (bMissing) return -1;
+
+                const comparison =
+                    typeof aValue === "string"
+                        ? aValue.localeCompare(bValue)
+                        : aValue - bValue;
+
+                return comparison * sortDirection;
+            });
+        }
+
+        // Aggiorna le frecce delle intestazioni.
         headers.select("button")
-            .text(d => {
-                const arrow = d.key === sortKey
-                    ? (sortDirection === 1 ? " ▲" : " ▼")
-                    : "";
-                return d.label + arrow;
+            .text(column => {
+                if (column.key !== sortKey) {
+                    return column.label;
+                }
+
+                return column.label +
+                    (sortDirection === 1 ? " ▲" : " ▼");
             });
 
+        resultCount.text(
+            `${displayedRows.length} of ${originalRows.length} stints`
+        );
+
+        // Aggiorna le righe della tabella.
         const rows = tbody.selectAll("tr")
-            .data(sorted, d =>
-                `${d.stint.driverNumber}-${d.stint.stint_number}`
+            .data(
+                displayedRows,
+                d => `${d.stint.driverNumber}-${d.stint.stint_number}`
             )
-            .join("tr")
+            .join(
+                enter => enter.append("tr"),
+                update => update,
+                exit => exit.remove()
+            )
             .on("click", (event, d) => onStintClick(d.stint));
 
         rows.each(function (row) {
@@ -680,7 +795,9 @@ export function drawStintComparison(
                 {
                     value: row.compound,
                     className: "compound-cell",
-                    colour: compoundColors[row.compound] ?? compoundColors.UNKNOWN
+                    colour:
+                        compoundColors[row.compound] ??
+                        compoundColors.UNKNOWN
                 },
                 { value: row.start },
                 { value: row.end },
@@ -704,6 +821,10 @@ export function drawStintComparison(
                 .text(d => d.value);
         });
     }
+
+    // Aggiorna la tabella quando cambia un filtro.
+    driverSelect.on("change", renderRows);
+    compoundSelect.on("change", renderRows);
 
     renderRows();
 }

@@ -816,3 +816,65 @@ section {
         line-height: 1.5;
     }
 }
+
+.comparison-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.comparison-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+}
+
+
+.comparison-filter select {
+    color-scheme: dark;
+    background-color: #333;
+    color: #fff;
+    border: 1px solid #555;
+}
+
+.comparison-filter select option {
+    background-color: #333;
+    color: #fff;
+}
+
+
+.comparison-count {
+    margin-left: auto;
+    font-size: 0.85rem;
+    opacity: 0.7;
+}
+
+.comparison-table th {
+    background-color: #171a20;
+    color: #fff;
+}
+
+.comparison-table th button {
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.comparison-table th button:hover {
+    opacity: 0.7;
+}
+
+.comparison-table tbody tr {
+    cursor: pointer;
+}
+
+.comparison-table tbody tr:hover {
+    background: rgba(11, 11, 11, 0.12);
+}

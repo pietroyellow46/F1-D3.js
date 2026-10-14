@@ -705,6 +705,16 @@ async function loadRace() {
             showStint
         );
 
+        const finalPositionByDriver = new Map();
+
+[...(race.positions ?? [])]
+    .sort((a, b) => new Date(a.date) - new Date(b.date))
+    .forEach(p => {
+        finalPositionByDriver.set(
+            Number(p.driver_number),
+            Number(p.position)
+        );
+    });
 
         // Prepara le statistiche comparative di ogni stint
         const comparisonRows = race.stints.map(stint => {
@@ -713,6 +723,7 @@ async function loadRace() {
                 race.laps,
                 race.raceControl
             );
+          
 
             const stats = getStats(laps);
             const degradation = getDegradation(laps);
@@ -736,6 +747,9 @@ async function loadRace() {
             return {
                 driver: stint.acronym,
                 compound,
+                position: finalPositionByDriver.get(
+        Number(stint.driverNumber)
+    ) ?? Infinity,
                 start: stint.start,
                 end: stint.end,
                 duration: stint.end - stint.start + 1,
@@ -744,6 +758,10 @@ async function loadRace() {
                 stint
             };
         });
+
+        comparisonRows.sort((a, b) =>
+    a.position - b.position || a.start - b.start
+);
 
         if (
             requestId !== raceRequestId ||
