@@ -60,7 +60,6 @@ export function prepareRace(data) {
 
 
 // Lap dello stint
-
 export function getStintLaps(
     stint,
     laps,
@@ -161,7 +160,6 @@ function getNeutralizedLaps(events = []) {
 
 
 // STATISTICHE
-
 export function getStats(laps) {
     if (!laps.length)
         return null;

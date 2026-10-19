@@ -9,7 +9,12 @@ const compoundColors = {
 
 
 //TIMELINE
-export function drawTimeline(container, data, onStintClick) {
+export function drawTimeline(
+    container,
+    data,
+    onStintClick,
+    raceControl = []
+) {
     container.innerHTML = "";
 
     const rows = data.rows;
@@ -68,6 +73,94 @@ export function drawTimeline(container, data, onStintClick) {
         .attr("x2", d => x(d))
         .attr("y1", margin.top)
         .attr("y2", margin.top + plotHeight);
+
+
+
+    const events = getRaceEventOverlays(
+        raceControl,
+        1,
+        maxLap
+    );
+
+    const neutralizations = events
+        .filter(d => d.type === "neutralization");
+
+    const mergedNeutralizations = [];
+
+    for (const label of ["SAFETY CAR", "VSC"]) {
+        const intervals = neutralizations
+            .filter(d => d.label === label)
+            .sort((a, b) => a.start - b.start);
+
+        const merged = [];
+
+        for (const event of intervals) {
+            const previous = merged[merged.length - 1];
+
+            if (previous && event.start <= previous.end + 1) {
+                previous.end = Math.max(previous.end, event.end);
+            } else {
+                merged.push({ ...event });
+            }
+        }
+
+        mergedNeutralizations.push(...merged);
+    }
+
+    mergedNeutralizations.sort((a, b) => a.start - b.start);
+
+    const eventLayer = svg.append("g")
+        .attr("class", "race-event-layer");
+
+    const plotTop = margin.top;
+    const plotBottom = margin.top + plotHeight;
+
+    // Safety Car e Virtual Safety Car
+    const neutralizationGroups = eventLayer
+        .selectAll(".timeline-neutralization")
+        .data(mergedNeutralizations)
+        .join("g")
+        .attr("class", "timeline-neutralization");
+
+    neutralizationGroups.append("rect")
+        .attr("x", d => x(d.start))
+        .attr("y", plotTop)
+        .attr("width", d => x(d.end + 1) - x(d.start))
+        .attr("height", plotHeight)
+        .attr("fill", d =>
+            d.label === "VSC" ? "#36a2eb" : "#e0a32e"
+        )
+        .attr("opacity", 0.18)
+        .style("pointer-events", "none");
+
+    neutralizationGroups.append("title")
+        .text(d =>
+            `${d.label === "VSC" ? "Virtual Safety Car" : "Safety Car"} — ` +
+            (d.start === d.end
+                ? `lap ${d.start}`
+                : `laps ${d.start}–${d.end}`)
+        );
+
+    // Red Flag: linea verticale sul giro interessato
+    const redFlags = eventLayer
+        .selectAll(".timeline-red-flag")
+        .data(events.filter(d => d.type === "red-flag"))
+        .join("g")
+        .attr("class", "timeline-red-flag");
+
+    redFlags.append("line")
+        .attr("x1", d => x(d.lap + 0.5))
+        .attr("x2", d => x(d.lap + 0.5))
+        .attr("y1", plotTop)
+        .attr("y2", plotBottom)
+        .attr("stroke", "#ff3030")
+        .attr("stroke-width", 2)
+        .attr("stroke-dasharray", "5,4")
+        .style("pointer-events", "none");
+
+    redFlags.append("title")
+        .text(d => `RED FLAG — lap ${d.lap}`);
+
 
     // Nomi dei piloti
     svg.append("g")
@@ -153,6 +246,14 @@ export function drawTimeline(container, data, onStintClick) {
 
     // Legenda delle mescole
     drawCompoundLegend(container);
+
+    container.insertAdjacentHTML("beforeend", `
+    <div class="race-event-legend">
+        <span><i class="event-key safety-car"></i> Safety Car</span>
+        <span><i class="event-key vsc"></i> Virtual Safety Car</span>
+        <span><i class="event-key red-flag"></i> Red flag</span>
+    </div>
+`);
 }
 
 function drawCompoundLegend(container) {
@@ -214,7 +315,9 @@ export function showStintDetails(
 
         <p>
             <strong>${stint.acronym}</strong>
-            — <strong>${compound}</strong>
+            — <strong style="color: ${compoundColors[compound] ?? compoundColors.UNKNOWN}">
+    ${compound}
+</strong>
             — Laps ${stint.start}-${stint.end}
             (${stint.end - stint.start + 1} laps)
         </p>
@@ -328,48 +431,132 @@ function drawLapChart(
         .attr("transform", `translate(${margin.left},0)`)
         .call(d3.axisLeft(y).tickFormat(formatTime));
 
-    // Eventi di gara: le fasce vengono disegnate prima della linea dei tempi
-    const events = getRaceEventOverlays(raceControl, firstLap, lastLap);
+
+    // Eventi di gara: bande e segnali
+    const events = getRaceEventOverlays(
+        raceControl,
+        firstLap,
+        lastLap
+    );
 
 
-    const scEvents = events.filter(d => d.type === "neutralization");
 
-    const scRects = svg.append("g")
-        .selectAll("rect")
-        .data(scEvents)
-        .join("rect")
+    const plotTop = margin.top;
+    const plotBottom = height - margin.bottom;
+    const plotHeight = plotBottom - plotTop;
+
+    // Gruppo degli eventi: disegnato prima della linea dei tempi
+    const eventLayer = svg.append("g")
+        .attr("class", "race-event-layer");
+
+    // Safety Car e Virtual Safety Car
+
+
+    const neutralizations = events
+        .filter(d => d.type === "neutralization")
+        .sort((a, b) => a.start - b.start);
+
+    const mergedNeutralizations = [];
+
+    for (const label of ["SAFETY CAR", "VSC"]) {
+        const intervals = neutralizations
+            .filter(d => d.label === label)
+            .sort((a, b) => a.start - b.start);
+
+        const merged = [];
+
+        for (const event of intervals) {
+            const previous = merged[merged.length - 1];
+
+            if (previous && event.start <= previous.end + 1) {
+                previous.end = Math.max(previous.end, event.end);
+            } else {
+                merged.push({ ...event });
+            }
+        }
+
+        mergedNeutralizations.push(...merged);
+    }
+
+    mergedNeutralizations.sort((a, b) => a.start - b.start);
+
+    const neutralizationGroups = eventLayer
+        .selectAll(".neutralization")
+        .data(mergedNeutralizations)
+        .join("g")
+        .attr("class", "neutralization");
+
+    neutralizationGroups.append("rect")
         .attr("x", d => Math.max(
             margin.left,
             x(d.start - 0.5)
         ))
-        .attr("y", margin.top)
+        .attr("y", plotTop)
         .attr("width", d => Math.max(
             0,
             Math.min(width - margin.right, x(d.end + 0.5)) -
             Math.max(margin.left, x(d.start - 0.5))
         ))
-        .attr("height", height - margin.top - margin.bottom)
+        .attr("height", plotHeight)
         .attr("fill", d =>
             d.label === "VSC" ? "#36a2eb" : "#e0a32e"
         )
-        .attr("opacity", 0.25)
+        .attr("opacity", 0.22);
 
+    neutralizationGroups.append("title")
+        .text(d =>
+            `${d.label === "VSC" ? "Virtual Safety Car" : "Safety Car"} — ` +
+            (d.start === d.end
+                ? `lap ${d.start}`
+                : `laps ${d.start}–${d.end}`)
+        );
 
+    // Sigla visibile sulla fascia
+    neutralizationGroups.append("text")
+        .attr("x", d => (x(d.start - 0.5) + x(d.end + 0.5)) / 2)
+        .attr("y", plotTop + 14)
+        .attr("text-anchor", "middle")
+        .attr("font-size", 11)
+        .attr("font-weight", "bold")
+        .attr("fill", d =>
+            d.label === "VSC" ? "#1673a5" : "#946200"
+        )
+        .text(d => d.label === "VSC" ? "VSC" : "SC")
+        .each(function (d) {
+            // Evita di mostrare la sigla se la fascia è troppo stretta
+            const node = d3.select(this);
+            const availableWidth = x(d.end + 0.5) - x(d.start - 0.5);
 
-    const rect = svg.select("rect");
+            if (availableWidth < 25) {
+                node.remove();
+            }
+        });
 
-    svg.append("g")
-        .selectAll("line")
+    // Red Flag: linea verticale e relativa etichetta
+    const redFlags = eventLayer
+        .selectAll(".red-flag")
         .data(events.filter(d => d.type === "red-flag"))
-        .join("line")
+        .join("g")
+        .attr("class", "red-flag");
+
+    redFlags.append("line")
         .attr("x1", d => x(d.lap))
         .attr("x2", d => x(d.lap))
-        .attr("y1", margin.top)
-        .attr("y2", height - margin.bottom)
+        .attr("y1", plotTop)
+        .attr("y2", plotBottom)
         .attr("stroke", "#ff3030")
         .attr("stroke-width", 2)
-        .attr("stroke-dasharray", "5,4")
-        .append("title")
+        .attr("stroke-dasharray", "5,4");
+
+    redFlags.append("text")
+        .attr("x", d => x(d.lap) + 4)
+        .attr("y", plotTop + 14)
+        .attr("fill", "#ff3030")
+        .attr("font-size", 11)
+        .attr("font-weight", "bold")
+        .text("RED FLAG");
+
+    redFlags.append("title")
         .text(d => `RED FLAG — lap ${d.lap}`);
 
     // Linea dei tempi

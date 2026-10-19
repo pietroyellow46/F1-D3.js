@@ -697,11 +697,12 @@ async function loadRace() {
 
         race = prepareRace(raw);
 
-        drawTimeline(
-            chart,
-            race,
-            showStint
-        );
+       drawTimeline(
+    chart,
+    race,
+    showStint,
+    race.raceControl ?? []
+);
 
         const finalPositionByDriver = new Map();
 
