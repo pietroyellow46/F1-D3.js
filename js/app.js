@@ -78,15 +78,23 @@ const comparisonContent = document.querySelector(
     "#stint-comparison-content"
 );
 
-// Inizializza lo switch con la modalità salvata.
+// Default mode: ONLINE at every startup
+const isModeSwitchReload = sessionStorage.getItem("modeSwitchReload");
+
+if (isModeSwitchReload) {
+    sessionStorage.removeItem("modeSwitchReload");
+} else {
+    setDataMode("online");
+}
+
 dataMode.checked = getDataMode() === "offline";
 
 dataMode.addEventListener("change", () => {
     const newMode = dataMode.checked ? "offline" : "online";
 
     setDataMode(newMode);
+    sessionStorage.setItem("modeSwitchReload", "true");
 
-    // Ricarica completamente il sito nella nuova modalità.
     location.reload();
 });
 
