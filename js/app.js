@@ -390,15 +390,15 @@ async function loadMeetings() {
 
         const now = new Date();
 
-currentMeetings = meetings
-    .filter(m =>
-        !isPreSeasonTest(m) &&
-        !m.is_cancelled &&
-        (
-            getDataMode() === "offline" ||
-            new Date(m.date_end) < now
-        )
-    )
+        currentMeetings = meetings
+            .filter(m =>
+                !isPreSeasonTest(m) &&
+                !m.is_cancelled &&
+                (
+                    getDataMode() === "offline" ||
+                    new Date(m.date_end) < now
+                )
+            )
             .sort(
                 (a, b) =>
                     new Date(a.date_start) -
@@ -417,7 +417,7 @@ currentMeetings = meetings
         if (currentMeetings.length > 0) {
             grandPrix.value = String(currentMeetings[0].meeting_key);
         }
-        } catch (error) {
+    } catch (error) {
         grandPrix.innerHTML =
             '<option value="">Unable to load Grand Prix</option>';
 
@@ -574,7 +574,7 @@ async function loadMeetingInfo() {
         return;
     }
 
-    // 2. Risultati e meteo sono indipendenti
+    // Risultati e meteo sono indipendenti
     const [resultsOutcome, driversOutcome, weatherOutcome] =
         await Promise.allSettled([
             getSessionResults(raceSession.session_key),
@@ -584,7 +584,7 @@ async function loadMeetingInfo() {
 
     if (requestId !== infoRequestId) return;
 
-    // 3. Ordine d'arrivo
+    // Ordine d'arrivo
     if (
         resultsOutcome.status === "fulfilled" &&
         driversOutcome.status === "fulfilled"
@@ -636,7 +636,7 @@ async function loadMeetingInfo() {
     }
 
 
-    // 4. Meteo: gestito indipendentemente dai risultati.
+    // Meteo: gestito indipendentemente dai risultati.
     if (weatherOutcome.status === "fulfilled") {
         const weather = weatherOutcome.value;
 
@@ -729,12 +729,12 @@ async function loadRace() {
 
         race = prepareRace(raw);
 
-       drawTimeline(
-    chart,
-    race,
-    showStint,
-    race.raceControl ?? []
-);
+        drawTimeline(
+            chart,
+            race,
+            showStint,
+            race.raceControl ?? []
+        );
 
         const finalPositionByDriver = new Map();
 
@@ -871,9 +871,7 @@ function isPreSeasonTest(meeting) {
     );
 }
 
-// --------------------------------------------------
 // INITIALIZE APPLICATION
-// --------------------------------------------------
 
 async function initializeApp() {
 
@@ -925,15 +923,15 @@ async function initializeApp() {
         await loadMeetings();
 
         if (currentMeetings.length > 0) {
-    await loadMeetingInfo();
+            await loadMeetingInfo();
 
-    status.textContent = "";
-} else {
-    status.textContent =
-        getDataMode() === "offline"
-            ? "No downloaded Grand Prix for this season."
-            : "No completed Grand Prix available.";
-}
+            status.textContent = "";
+        } else {
+            status.textContent =
+                getDataMode() === "offline"
+                    ? "No downloaded Grand Prix for this season."
+                    : "No completed Grand Prix available.";
+        }
 
     } catch (error) {
 

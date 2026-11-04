@@ -23,9 +23,7 @@ function wait(ms) {
 }
 
 
-// --------------------------------------------------
 // DATA MODE
-// --------------------------------------------------
 
 export function getDataMode() {
     return dataMode;
@@ -48,9 +46,7 @@ export function setDataMode(mode) {
 }
 
 
-// --------------------------------------------------
 // ONLINE REQUESTS
-// --------------------------------------------------
 
 function queuedFetch(url) {
     const request = requestQueue.then(async () => {
@@ -101,9 +97,7 @@ async function fetchWithRetry(endpoint) {
 }
 
 
-// --------------------------------------------------
 // OFFLINE INDEX
-// --------------------------------------------------
 
 export async function getOfflineIndex() {
     if (!offlineIndexPromise) {
@@ -125,9 +119,7 @@ export async function getOfflineIndex() {
 }
 
 
-// --------------------------------------------------
 // OFFLINE REQUESTS
-// --------------------------------------------------
 
 async function readOfflineFile(path) {
     const response = await fetch(path);
@@ -180,9 +172,7 @@ async function getOfflineRaceFile(sessionKey, filename) {
 }
 
 
-// --------------------------------------------------
 // GENERIC GET
-// --------------------------------------------------
 
 async function get(endpoint) {
     if (cache.has(endpoint)) {
@@ -200,9 +190,7 @@ async function get(endpoint) {
 }
 
 
-// --------------------------------------------------
 // MEETINGS
-// --------------------------------------------------
 
 export async function getMeetings(year) {
     if (dataMode === "online") {
@@ -229,9 +217,7 @@ export async function getMeetings(year) {
 }
 
 
-// --------------------------------------------------
 // SESSIONS
-// --------------------------------------------------
 
 export async function getSessions(year, meeting) {
     const sessions = dataMode === "online"
@@ -272,9 +258,7 @@ export async function getRaceWeather(sessionKey) {
 }
 
 
-// --------------------------------------------------
 // SESSION RESULTS
-// --------------------------------------------------
 
 export async function getSessionResults(sessionKey) {
     if (dataMode === "online") {
@@ -285,9 +269,7 @@ export async function getSessionResults(sessionKey) {
 }
 
 
-// --------------------------------------------------
 // SESSION DRIVERS
-// --------------------------------------------------
 
 export async function getSessionDrivers(sessionKey) {
     if (dataMode === "online") {
@@ -298,9 +280,7 @@ export async function getSessionDrivers(sessionKey) {
 }
 
 
-// --------------------------------------------------
 // RACE DATA
-// --------------------------------------------------
 
 export async function getRaceData(year, meeting) {
     const sessions = await getSessions(year, meeting);

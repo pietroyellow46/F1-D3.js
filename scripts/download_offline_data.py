@@ -24,9 +24,7 @@ MAX_RETRIES = 4
 last_request_at = 0
 
 
-# --------------------------------------------------
 # API REQUEST
-# --------------------------------------------------
 
 def fetch_json(endpoint):
     global last_request_at
@@ -68,7 +66,7 @@ def fetch_json(endpoint):
                 continue
 
             raise
-
+    
         except Exception:
             if attempt >= MAX_RETRIES:
                 raise
@@ -79,9 +77,7 @@ def fetch_json(endpoint):
             time.sleep(delay)
 
 
-# --------------------------------------------------
 # FILE MANAGEMENT
-# --------------------------------------------------
 
 def write_json(file_path, data):
 
@@ -108,9 +104,7 @@ def meeting_directory(year, meeting_key):
     return OFFLINE_DIR / str(year) / str(meeting_key)
 
 
-# --------------------------------------------------
 # OFFLINE INDEX
-# --------------------------------------------------
 
 def update_offline_index(meeting, year):
 
@@ -229,9 +223,7 @@ def rebuild_offline_index():
     print(f"Destination: {INDEX_FILE}")
 
 
-# --------------------------------------------------
 # DOWNLOAD MEETINGS
-# --------------------------------------------------
 
 def download_meetings(year):
 
@@ -247,9 +239,7 @@ def download_meetings(year):
     return meetings
 
 
-# --------------------------------------------------
 # DOWNLOAD ONE GRAND PRIX
-# --------------------------------------------------
 
 def download_grand_prix(year, meeting_key):
 
@@ -309,7 +299,7 @@ def download_grand_prix(year, meeting_key):
 
     print(f"Race session key: {session_key}")
 
-    # 2. Race datasets.
+    # Race datasets.
     datasets = {
         "drivers": f"/drivers?session_key={session_key}",
         "stints": f"/stints?session_key={session_key}",
@@ -337,7 +327,7 @@ def download_grand_prix(year, meeting_key):
 
         downloaded[name] = len(data)
 
-    # 3. Manifest.
+    # Manifest.
     manifest = {
         "year": year,
         "meeting_key": meeting_key,
@@ -352,12 +342,10 @@ def download_grand_prix(year, meeting_key):
         manifest
     )
 
-    # 4. Aggiorna il catalogo SOLO dopo il completamento.
+    # Aggiorna il catalogo SOLO dopo il completamento.
     update_offline_index(meeting, year)
 
-    print("\n====================================")
     print("DOWNLOAD COMPLETED")
-    print("====================================")
 
     print(f"Grand Prix: {meeting['meeting_name']}")
     print(f"Year: {year}")
@@ -371,9 +359,7 @@ def download_grand_prix(year, meeting_key):
     print(f"\nDestination: {base_dir}")
 
 
-# --------------------------------------------------
 # MAIN
-# --------------------------------------------------
 
 def main():
 
