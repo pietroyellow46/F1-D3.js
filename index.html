@@ -23,25 +23,49 @@
 
         <div class="controls">
 
-            <div class="control">
-                <label for="year">Season</label>
-                <select id="year"></select>
-            </div>
+    <div class="controls-left">
 
-            <div class="control">
-                <label for="grand-prix">Grand Prix</label>
-                <select id="grand-prix">
-                    <option value="">Select a Grand Prix</option>
-                </select>
-            </div>
-
-            <button id="load-race">
-                Load race
-            </button>
-
+        <div class="control">
+            <label for="year">Season</label>
+            <select id="year"></select>
         </div>
 
-        <p id="status"></p>
+        <div class="control">
+            <label for="grand-prix">Grand Prix</label>
+            <select id="grand-prix">
+                <option value="">Select a Grand Prix</option>
+            </select>
+        </div>
+
+        <button id="load-race">
+            Load race
+        </button>
+
+    </div>
+
+    <div class="data-mode-control">
+
+        <label class="mode-switch">
+
+            <span class="mode-option">ONLINE</span>
+
+            <input
+                type="checkbox"
+                id="data-mode"
+                aria-label="Switch data source"
+            >
+
+            <span class="mode-slider"></span>
+
+            <span class="mode-option">OFFLINE</span>
+
+        </label>
+
+    </div>
+
+</div>
+
+<p id="status"></p>
 
     </header>
 

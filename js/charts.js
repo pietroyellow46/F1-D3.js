@@ -311,43 +311,48 @@ export function showStintDetails(
     const compound = String(stint.compound ?? "UNKNOWN").toUpperCase();
 
     container.innerHTML = `
-        <h2>Stint details</h2>
+    <h2>Stint details</h2>
 
-        <p>
-            <strong>${stint.acronym}</strong>
-            — <strong style="color: ${compoundColors[compound] ?? compoundColors.UNKNOWN}">
-    ${compound}
-</strong>
-            — Laps ${stint.start}-${stint.end}
+    <div class="stint-header">
+        <strong>${stint.acronym}</strong>
+
+        <strong style="color: ${compoundColors[compound] ?? compoundColors.UNKNOWN}">
+            ${compound}
+        </strong>
+
+        <span>
+            Laps ${stint.start}-${stint.end}
             (${stint.end - stint.start + 1} laps)
-        </p>
+        </span>
+    </div>
 
-        ${stats
-            ? `
-                <div class="stint-summary">
-                    ${stat("Best lap", formatTime(stats.best))}
-                    ${stat("Average", formatTime(stats.average))}
-                    ${stat(
-                "Degradation",
-                Number.isFinite(degradation)
-                    ? `${degradation > 0 ? "+" : ""}${degradation.toFixed(3)} s/lap`
-                    : "Not enough laps"
-            )}
-                    ${stat("Median", formatTime(stats.median))}
-                    ${stat("Worst lap", formatTime(stats.worst))}
-                    ${stat("Best lap number", stats.bestLap)}
-                </div>
-                `
-            : "<p>No valid lap times.</p>"
-        }
+    ${stats
+        ? `
+            <div class="stint-summary">
+                ${stat("Best lap", formatTime(stats.best))}
+                ${stat("Average", formatTime(stats.average))}
+                ${stat(
+                    "Degradation",
+                    Number.isFinite(degradation)
+                        ? `${degradation > 0 ? "+" : ""}${degradation.toFixed(3)} s/lap`
+                        : "Not enough laps"
+                )}
+                ${stat("Median", formatTime(stats.median))}
+                ${stat("Worst lap", formatTime(stats.worst))}
+                ${stat("Best lap number", stats.bestLap)}
+            </div>
+            `
+        : "<p>No valid lap times.</p>"
+    }
 
-        <div id="lap-time-chart"></div>
-       <div class="race-event-legend">
-    <span><i class="event-key safety-car"></i> Safety Car</span>
-    <span><i class="event-key vsc"></i> Virtual Safety Car</span>
-    <span><i class="event-key red-flag"></i> Red flag</span>
-</div>
-    `;
+    <div id="lap-time-chart"></div>
+
+    <div class="race-event-legend">
+        <span><i class="event-key safety-car"></i> Safety Car</span>
+        <span><i class="event-key vsc"></i> Virtual Safety Car</span>
+        <span><i class="event-key red-flag"></i> Red flag</span>
+    </div>
+`;
 
     if (laps.length) {
         drawLapChart(

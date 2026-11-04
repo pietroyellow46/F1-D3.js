@@ -5,7 +5,10 @@ import {
     getMeetingSessions,
     getRaceWeather,
     getSessionResults,
-    getSessionDrivers
+    getSessionDrivers,
+    getOfflineIndex,
+    setDataMode,
+    getDataMode
 } from "./api.js";
 
 
@@ -66,11 +69,26 @@ const countryFlag = document.querySelector("#country-flag");
 
 const circuitImage = document.querySelector("#circuit-image");
 
+const dataMode = document.querySelector("#data-mode");
+const status = document.querySelector("#status");
+
 
 const toggleComparison = document.querySelector("#toggle-comparison");
 const comparisonContent = document.querySelector(
     "#stint-comparison-content"
 );
+
+// Inizializza lo switch con la modalità salvata.
+dataMode.checked = getDataMode() === "offline";
+
+dataMode.addEventListener("change", () => {
+    const newMode = dataMode.checked ? "offline" : "online";
+
+    setDataMode(newMode);
+
+    // Ricarica completamente il sito nella nuova modalità.
+    location.reload();
+});
 
 toggleComparison.addEventListener("click", () => {
     const isOpening = comparisonContent.hidden;
@@ -111,25 +129,22 @@ function clearRaceVisuals() {
 }
 
 
-const currentYear =
-    new Date().getFullYear();
-
-
-for (
-    let y = currentYear;
-    y >= 2023;
-    y--
-) {
-    year.add(
-        new Option(y, y)
-    );
-}
-
-year.addEventListener("change", () => {
+year.addEventListener("change", async () => {
     raceRequestId++;
+    infoRequestId++;
+
     loadButton.disabled = false;
     clearRaceVisuals();
-    loadMeetings();
+
+    try {
+        await loadMeetings();
+
+        if (currentMeetings.length > 0) {
+            await loadMeetingInfo();
+        }
+    } catch (error) {
+        console.error("Error changing season:", error);
+    }
 });
 
 loadButton.addEventListener("click", loadRace);
@@ -367,12 +382,15 @@ async function loadMeetings() {
 
         const now = new Date();
 
-        currentMeetings = meetings
-            .filter(m =>
-                !isPreSeasonTest(m) &&
-                !m.is_cancelled &&
-                new Date(m.date_end) < now
-            )
+currentMeetings = meetings
+    .filter(m =>
+        !isPreSeasonTest(m) &&
+        !m.is_cancelled &&
+        (
+            getDataMode() === "offline" ||
+            new Date(m.date_end) < now
+        )
+    )
             .sort(
                 (a, b) =>
                     new Date(a.date_start) -
@@ -391,9 +409,15 @@ async function loadMeetings() {
         if (currentMeetings.length > 0) {
             grandPrix.value = String(currentMeetings[0].meeting_key);
         }
-    } catch (error) {
-        grandPrix.innerHTML = "<option>Error</option>";
-        console.error(error);
+        } catch (error) {
+        grandPrix.innerHTML =
+            '<option value="">Unable to load Grand Prix</option>';
+
+        currentMeetings = [];
+
+        console.error("Error loading meetings:", error);
+
+        throw error;
     }
 }
 
@@ -838,3 +862,81 @@ function isPreSeasonTest(meeting) {
         name.includes("test")
     );
 }
+
+// --------------------------------------------------
+// INITIALIZE APPLICATION
+// --------------------------------------------------
+
+async function initializeApp() {
+
+    const currentYear = new Date().getFullYear();
+
+    year.innerHTML = "";
+
+    try {
+
+        let availableYears = [];
+
+        if (getDataMode() === "offline") {
+
+            status.textContent = "Loading offline archive...";
+
+            const index = await getOfflineIndex();
+
+            availableYears = [
+                ...new Set(
+                    index.grand_prix.map(entry => Number(entry.year))
+                )
+            ].sort((a, b) => b - a);
+
+        } else {
+
+            availableYears = [];
+
+            for (let y = currentYear; y >= 2023; y--) {
+                availableYears.push(y);
+            }
+        }
+
+        if (availableYears.length === 0) {
+            grandPrix.innerHTML =
+                '<option value="">No downloaded Grand Prix</option>';
+
+            status.textContent =
+                "No Grand Prix available offline. Download a race first.";
+
+            return;
+        }
+
+        availableYears.forEach(y => {
+            year.add(new Option(y, y));
+        });
+
+        year.value = String(availableYears[0]);
+
+        await loadMeetings();
+
+        if (currentMeetings.length > 0) {
+    await loadMeetingInfo();
+
+    status.textContent = "";
+} else {
+    status.textContent =
+        getDataMode() === "offline"
+            ? "No downloaded Grand Prix for this season."
+            : "No completed Grand Prix available.";
+}
+
+    } catch (error) {
+
+        console.error("Initialization error:", error);
+
+        status.textContent =
+            `Unable to initialize ${getDataMode().toUpperCase()} mode: ${error.message}`;
+
+        grandPrix.innerHTML =
+            '<option value="">Unable to load Grand Prix</option>';
+    }
+}
+
+initializeApp();
