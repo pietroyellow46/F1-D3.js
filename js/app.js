@@ -195,7 +195,7 @@ const similarCircuitMap = {
     "Hungaroring": ["Monte Carlo", "Zandvoort"]
 };
 
-// Traduce i nomi usati da OpenF1 nei nomi della tua mappa.
+// Traduce i nomi usati da OpenF1 nei nomi della tua mappa
 const circuitAliases = {
     "Melbourne": "Albert Park",
     "Spielberg": "Red Bull Ring",
@@ -260,11 +260,11 @@ async function renderSimilarGps(meeting, requestId) {
             !m.meeting_name?.toLowerCase().includes("testing")
         );
 
-        // Evita di mostrare risultati appartenenti a una scheda ormai superata.
+        // Evita di mostrare risultati appartenenti a una scheda ormai superata
         if (requestId !== infoRequestId) return;
 
         const suggestions = similarCircuits.map(circuitName => {
-            // Priorità: anno selezionato; ripiego: anno precedente.
+            // Priorità: anno selezionato; ripiego: anno precedente
             const sameYear = findCircuitMeeting(
                 currentYearMeetings,
                 circuitName
@@ -320,20 +320,20 @@ async function renderSimilarGps(meeting, requestId) {
 
 
 async function yearSelectTo(meeting) {
-    // Invalida le richieste precedenti e pulisce i grafici.
+    // Invalida le richieste precedenti e pulisce i grafici
     raceRequestId++;
     infoRequestId++;
 
     loadButton.disabled = false;
     clearRaceVisuals();
 
-    // Cambia anno, se necessario.
+    // Cambia anno, se necessario
     if (String(year.value) !== String(meeting.year)) {
         year.value = String(meeting.year);
         await loadMeetings();
     }
 
-    // Verifica che il GP sia presente nella lista aggiornata.
+    // Verifica che il GP sia presente nella lista aggiornata
     const selectedMeeting = currentMeetings.find(
         m => String(m.meeting_key) === String(meeting.meeting_key)
     );
@@ -343,12 +343,12 @@ async function yearSelectTo(meeting) {
         return;
     }
 
-    // Seleziona il GP e aggiorna le informazioni.
+    // Seleziona il GP e aggiorna le informazioni
     grandPrix.value = String(selectedMeeting.meeting_key);
 
     await loadMeetingInfo();
 
-    // Carica lap chart e stint comparison della nuova gara.
+    // Carica lap chart e stint comparison della nuova gara
     await loadRace();
 }
 
@@ -636,7 +636,7 @@ async function loadMeetingInfo() {
     }
 
 
-    // Meteo: gestito indipendentemente dai risultati.
+    // Meteo: gestito indipendentemente dai risultati
     if (weatherOutcome.status === "fulfilled") {
         const weather = weatherOutcome.value;
 
@@ -673,7 +673,7 @@ async function loadMeetingInfo() {
         humidity.textContent =
             formatAverage("humidity", " %");
 
-        // rainfall indica se è stata rilevata pioggia.
+        // rainfall indica se è stata rilevata pioggia
         const rainValues = weather
             .map(item => item.rainfall)
             .filter(value =>
@@ -720,7 +720,7 @@ async function loadRace() {
             selectedMeeting
         );
 
-        // Ignora le risposte di richieste ormai superate.
+        // Ignora le risposte di richieste ormai superate
         if (
             requestId !== raceRequestId ||
             selectedMeeting !== grandPrix.value ||

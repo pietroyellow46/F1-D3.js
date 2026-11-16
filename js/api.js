@@ -245,9 +245,7 @@ export async function getMeetingSessions(meeting) {
 }
 
 
-// --------------------------------------------------
 // WEATHER
-// --------------------------------------------------
 
 export async function getRaceWeather(sessionKey) {
     if (dataMode === "online") {

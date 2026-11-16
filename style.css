@@ -873,3 +873,113 @@ section {
         max-width: 160px;
     }
 }
+
+/* =========================
+   LAP DETAILS POPUP
+========================= */
+
+.lap-popup-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(3px);
+}
+
+.lap-popup {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 30px;
+    background: #181818;
+    border: 1px solid #444;
+    border-radius: 12px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+}
+
+.lap-popup h2 {
+    margin: 0 0 5px;
+    font-size: 25px;
+}
+
+.lap-popup-subtitle {
+    margin: 0 0 25px;
+    color: #aaa;
+    font-size: 13px;
+}
+
+.lap-popup-close {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #aaa;
+    font-size: 28px;
+    line-height: 1;
+}
+
+.lap-popup-close:hover {
+    background: transparent;
+    color: white;
+}
+
+.lap-popup-content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.lap-popup-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.lap-popup-item span {
+    color: #888;
+    font-size: 12px;
+}
+
+.lap-popup-item strong {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 450px) {
+    .lap-popup {
+        padding: 25px 20px;
+    }
+
+    .lap-popup-content {
+        gap: 16px;
+    }
+}
+
+/* Hover sui punti del grafico dei giri */
+.lap-point {
+    transition:
+        r 0.2s ease,
+        fill 0.2s ease,
+        stroke 0.2s ease;
+}
+
+.lap-point:hover {
+    r: 7px;
+    fill: #ffffff;
+    stroke: #e10600;
+    stroke-width: 2.5px;
+}
+
+.lap-popup-subtitle strong {
+    font-size: inherit;
+    font-weight: 700;
+}

@@ -216,9 +216,7 @@ def rebuild_offline_index():
 
     write_json(INDEX_FILE, index)
 
-    print("\n====================================")
     print("OFFLINE INDEX REBUILT")
-    print("====================================")
     print(f"Available Grand Prix: {len(entries)}")
     print(f"Destination: {INDEX_FILE}")
 
@@ -243,9 +241,7 @@ def download_meetings(year):
 
 def download_grand_prix(year, meeting_key):
 
-    print("\n====================================")
     print("F1 OFFLINE DATA DOWNLOADER")
-    print("====================================")
 
     print(f"Season: {year}")
     print(f"Meeting key: {meeting_key}")

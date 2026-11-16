@@ -203,7 +203,6 @@ export function drawTimeline(
         })
         .on("click", (event, d) => onStintClick(d));
 
-    // Riepilogo nativo al passaggio del mouse
 
     // Dettagli dello stint al passaggio del mouse
     stintBars.append("title")
@@ -314,7 +313,9 @@ export function showStintDetails(
     <h2>Stint details</h2>
 
     <div class="stint-header">
-        <strong>${stint.acronym}</strong>
+        <strong style="color: #${stint.teamColour ?? "ffffff"}">
+    ${stint.acronym}
+</strong>
 
         <strong style="color: ${compoundColors[compound] ?? compoundColors.UNKNOWN}">
             ${compound}
@@ -413,28 +414,43 @@ function drawLapChart(
         .domain([firstLap - 0.5, lastLap + 0.5])
         .range([margin.left, width - margin.right]);
 
-    const min = d3.min(laps, d => d.time);
-    const max = d3.max(laps, d => d.time);
-    const padding = (max - min || 1) * 0.15;
+   const min = d3.min(laps, d => d.time);
+const max = d3.max(laps, d => d.time);
+const padding = (max - min || 1) * 0.15;
 
-    const y = d3.scaleLinear()
-        .domain([min - padding, max + padding])
-        .range([height - margin.bottom, margin.top]);
+const tickStep = 0.2;
 
-    // Assi
-    svg.append("g")
-        .attr("class", "chart-axis")
-        .attr("transform", `translate(0,${height - margin.bottom})`)
-        .call(
-            d3.axisBottom(x)
-                .tickFormat(d3.format("d"))
-                .tickValues(d3.range(firstLap, lastLap + 1))
-        );
+let step = tickStep;
 
-    svg.append("g")
-        .attr("class", "chart-axis")
-        .attr("transform", `translate(${margin.left},0)`)
-        .call(d3.axisLeft(y).tickFormat(formatTime));
+while (
+    Math.floor((max + padding) / step) -
+    Math.ceil((min - padding) / step) + 1 > 10
+) {
+    step += tickStep;
+}
+
+const yMin = Math.floor((min - padding) / step) * step;
+const yMax = Math.ceil((max + padding) / step) * step;
+
+const yTicks = d3.range(
+    yMin,
+    yMax + step * 0.001,
+    step
+);
+
+const y = d3.scaleLinear()
+    .domain([yMin, yMax])
+    .range([height - margin.bottom, margin.top]);
+
+svg.append("g")
+    .attr("class", "chart-axis")
+    .attr("transform", `translate(${margin.left},0)`)
+    .call(
+        d3.axisLeft(y)
+            .tickValues(yTicks)
+            .tickFormat(formatTime)
+            .tickSizeOuter(0)
+    );
 
 
     // Eventi di gara: bande e segnali
@@ -455,8 +471,6 @@ function drawLapChart(
         .attr("class", "race-event-layer");
 
     // Safety Car e Virtual Safety Car
-
-
     const neutralizations = events
         .filter(d => d.type === "neutralization")
         .sort((a, b) => a.start - b.start);
@@ -601,28 +615,193 @@ function drawLapChart(
     }
 
     // Punti dei giri e tooltip
-    svg.selectAll(".lap-point")
-        .data(laps)
-        .join("circle")
-        .attr("class", d =>
-            d.lap === bestLap ? "lap-point best" : "lap-point"
-        )
-        .attr("cx", d => x(d.lap))
-        .attr("cy", d => y(d.time))
-        .attr("r", d => d.lap === bestLap ? 6 : 3)
-        .append("title")
-        .text(d => {
-            const related = events.filter(event =>
-                event.type === "red-flag"
-                    ? event.lap === d.lap
-                    : d.lap >= event.start && d.lap <= event.end
-            );
+    // Punti dei giri, tooltip e interazione
+svg.selectAll(".lap-point")
+    .data(laps)
+    .join("circle")
+    .attr("class", d =>
+        d.lap === bestLap ? "lap-point best" : "lap-point"
+    )
+    .attr("cx", d => x(d.lap))
+    .attr("cy", d => y(d.time))
+    .attr("r", d => d.lap === bestLap ? 6 : 4)
+    .attr("tabindex", 0)
+    .attr("role", "button")
+    .attr("aria-label", d =>
+        `Lap ${d.lap} — ${formatTime(d.time)}`
+    )
+    .style("cursor", "pointer")
+    .on("click", (event, d) => {
+        showLapPopup(d, stint);
+    })
+    .on("keydown", (event, d) => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            showLapPopup(d, stint);
+        }
+    })
+    .append("title")
+    .text(d => {
+        const related = events.filter(event =>
+            event.type === "red-flag"
+                ? event.lap === d.lap
+                : d.lap >= event.start && d.lap <= event.end
+        );
 
-            const labels = [...new Set(related.map(event => event.label))];
+        const labels = [...new Set(related.map(event => event.label))];
 
-            return `Lap ${d.lap} — ${formatTime(d.time)}${labels.length ? ` | ${labels.join(", ")}` : ""
-                }`;
-        });
+        return `Lap ${d.lap} — ${formatTime(d.time)}${labels.length ? ` | ${labels.join(", ")}` : ""}`;
+    });
+}
+
+function showLapPopup(lapData, stint) {
+    // Chiude eventuali popup già aperti
+    document.querySelector("#lap-popup-overlay")?.remove();
+
+    const lap = lapData.raw ?? {};
+
+    const overlay = document.createElement("div");
+    overlay.id = "lap-popup-overlay";
+    overlay.className = "lap-popup-overlay";
+
+    const popup = document.createElement("div");
+    popup.className = "lap-popup";
+
+    const closeButton = document.createElement("button");
+    closeButton.className = "lap-popup-close";
+    closeButton.textContent = "×";
+    closeButton.setAttribute("aria-label", "Close");
+
+    const title = document.createElement("h2");
+    title.textContent = `Lap ${lapData.lap}`;
+
+    const subtitle = document.createElement("p");
+subtitle.className = "lap-popup-subtitle";
+
+const driver = document.createElement("strong");
+driver.textContent = stint.acronym;
+driver.style.color = `#${stint.teamColour ?? "ffffff"}`;
+
+const compound = String(stint.compound ?? "UNKNOWN").toUpperCase();
+
+const tyre = document.createElement("strong");
+tyre.textContent = compound;
+tyre.style.color = compoundColors[compound] ?? compoundColors.UNKNOWN;
+
+driver.style.fontSize = "13px";
+tyre.style.fontSize = "13px";
+
+subtitle.append(
+    driver,
+    document.createTextNode(" · "),
+    tyre
+);
+
+    const content = document.createElement("div");
+    content.className = "lap-popup-content";
+
+    function addInfo(label, value) {
+        if (value === null || value === undefined || value === "") {
+            return;
+        }
+
+        const item = document.createElement("div");
+        item.className = "lap-popup-item";
+
+        const name = document.createElement("span");
+        name.textContent = label;
+
+        const result = document.createElement("strong");
+        result.textContent = value;
+
+        item.append(name, result);
+        content.appendChild(item);
+    }
+
+   function formatSector(value) {
+    return value == null || value === "" || !Number.isFinite(Number(value))
+        ? null
+        : `${Number(value).toFixed(3)} s`;
+}
+
+function formatSpeed(value) {
+    return value == null || value === "" || Number(value) <= 0 ||
+        !Number.isFinite(Number(value))
+        ? null
+        : `${Number(value)} km/h`;
+}
+
+    // Tempo sul giro
+    addInfo("Lap time", formatTime(lapData.time));
+
+    // Settori
+    addInfo("Sector 1", formatSector(lap.duration_sector_1));
+    addInfo("Sector 2", formatSector(lap.duration_sector_2));
+    addInfo("Sector 3", formatSector(lap.duration_sector_3));
+
+    // Velocità
+    addInfo("Speed trap", formatSpeed(lap.st_speed));
+    addInfo("Intermediate 1", formatSpeed(lap.i1_speed));
+    addInfo("Intermediate 2", formatSpeed(lap.i2_speed));
+
+    // Informazioni sullo stint
+    addInfo(
+        "Stint",
+        stint.stint_number != null
+            ? String(stint.stint_number)
+            : null
+    );
+
+    addInfo(
+        "Lap within stint",
+        `${lapData.lap - stint.start + 1} / ${stint.end - stint.start + 1}`
+    );
+
+    addInfo(
+        "Tyre age at stint start",
+        stint.tyre_age_at_start != null
+            ? `${stint.tyre_age_at_start} laps`
+            : null
+    );
+
+    addInfo(
+        "Pit-out lap",
+        lap.is_pit_out_lap === true ? "Yes" :
+            lap.is_pit_out_lap === false ? "No" : null
+    );
+
+    // Composizione popup
+    popup.append(
+        closeButton,
+        title,
+        subtitle,
+        content
+    );
+
+    overlay.appendChild(popup);
+    document.body.appendChild(overlay);
+
+    // Chiusura
+    function closePopup() {
+        overlay.remove();
+        document.removeEventListener("keydown", handleKeydown);
+    }
+
+    function handleKeydown(event) {
+        if (event.key === "Escape") {
+            closePopup();
+        }
+    }
+
+    closeButton.addEventListener("click", closePopup);
+
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) {
+            closePopup();
+        }
+    });
+
+    document.addEventListener("keydown", handleKeydown);
 }
 
 function getRaceEventOverlays(events = [], firstLap, lastLap) {

@@ -35,15 +35,16 @@ export function prepareRace(data) {
             const start = Math.max(1, rawStart || 1);
             const end = Math.max(start, rawEnd || start);
 
-            return {
-                ...s,
-                start,
-                end,
-                driverNumber: s.driver_number,
-                acronym: drivers.get(
-                    s.driver_number
-                )?.name_acronym
-            };
+            const driver = drivers.get(s.driver_number);
+
+return {
+    ...s,
+    start,
+    end,
+    driverNumber: s.driver_number,
+    acronym: driver?.name_acronym,
+    teamColour: driver?.team_colour
+};
         })
         .filter(s =>
             Number.isFinite(s.start) &&
@@ -84,9 +85,10 @@ export function getStintLaps(
             !l.is_pit_out_lap
         )
         .map(l => ({
-            lap: Number(l.lap_number),
-            time: Number(l.lap_duration)
-        }))
+    lap: Number(l.lap_number),
+    time: Number(l.lap_duration),
+    raw: l
+}))
         .filter(l =>
             Number.isFinite(l.lap) &&
             Number.isFinite(l.time) &&
