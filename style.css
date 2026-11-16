@@ -983,3 +983,14 @@ section {
     font-size: inherit;
     font-weight: 700;
 }
+
+
+#stint-chart-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+#stint-chart-container svg {
+    display: block;
+    max-width: none;
+}

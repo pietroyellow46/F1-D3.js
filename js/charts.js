@@ -56,12 +56,7 @@ export function drawTimeline(
         .range([margin.top, margin.top + plotHeight])
         .padding(0.25);
 
-    const step = maxLap > 60 ? 5 : maxLap > 30 ? 5 : 2;
-    const ticks = d3.range(1, maxLap + 1, step);
-
-    if (ticks[ticks.length - 1] !== maxLap) {
-        ticks.push(maxLap);
-    }
+const ticks = d3.range(10, maxLap + 1, 10);
 
     // Griglia verticale
     svg.append("g")
@@ -234,14 +229,15 @@ export function drawTimeline(
         .text(d => `S${d.stint_number}`);
 
     // Asse dei giri
-    const axis = d3.axisBottom(x)
-        .tickValues(ticks)
-        .tickFormat(d => d);
+   const axis = d3.axisBottom(x)
+    .tickValues(ticks)
+    .tickFormat(d => d);
 
     svg.append("g")
         .attr("class", "chart-axis")
         .attr("transform", `translate(0,${margin.top + plotHeight})`)
         .call(axis);
+
 
     // Legenda delle mescole
     drawCompoundLegend(container);
@@ -307,63 +303,68 @@ export function showStintDetails(
     degradation,
     raceControl = []
 ) {
+
     const compound = String(stint.compound ?? "UNKNOWN").toUpperCase();
 
     container.innerHTML = `
-    <h2>Stint details</h2>
+        <h2>Stint details</h2>
 
-    <div class="stint-header">
-        <strong style="color: #${stint.teamColour ?? "ffffff"}">
-    ${stint.acronym}
-</strong>
+        <div class="stint-header">
+            <strong style="color: #${stint.teamColour ?? "ffffff"}">
+                ${stint.acronym}
+            </strong>
 
-        <strong style="color: ${compoundColors[compound] ?? compoundColors.UNKNOWN}">
-            ${compound}
-        </strong>
+            <strong style="color: ${compoundColors[compound] ?? compoundColors.UNKNOWN}">
+                ${compound}
+            </strong>
 
-        <span>
-            Laps ${stint.start}-${stint.end}
-            (${stint.end - stint.start + 1} laps)
-        </span>
-    </div>
+            <span>
+                Laps ${stint.start}-${stint.end}
+                (${stint.end - stint.start + 1} laps)
+            </span>
+        </div>
 
-    ${stats
-        ? `
-            <div class="stint-summary">
-                ${stat("Best lap", formatTime(stats.best))}
-                ${stat("Average", formatTime(stats.average))}
-                ${stat(
-                    "Degradation",
-                    Number.isFinite(degradation)
-                        ? `${degradation > 0 ? "+" : ""}${degradation.toFixed(3)} s/lap`
-                        : "Not enough laps"
-                )}
-                ${stat("Median", formatTime(stats.median))}
-                ${stat("Worst lap", formatTime(stats.worst))}
-                ${stat("Best lap number", stats.bestLap)}
-            </div>
-            `
-        : "<p>No valid lap times.</p>"
-    }
+        ${
+            stats
+                ? `
+                    <div class="stint-summary">
+                        ${stat("Best lap", formatTime(stats.best))}
+                        ${stat("Average", formatTime(stats.average))}
+                        ${stat(
+                            "Degradation",
+                            Number.isFinite(degradation)
+                                ? `${degradation > 0 ? "+" : ""}${degradation.toFixed(3)} s/lap`
+                                : "Not enough laps"
+                        )}
+                        ${stat("Median", formatTime(stats.median))}
+                        ${stat("Worst lap", formatTime(stats.worst))}
+                        ${stat("Best lap number", stats.bestLap)}
+                    </div>
+                `
+                : "<p>No valid lap times.</p>"
+        }
 
-    <div id="lap-time-chart"></div>
+        <div id="lap-time-chart"></div>
 
-    <div class="race-event-legend">
-        <span><i class="event-key safety-car"></i> Safety Car</span>
-        <span><i class="event-key vsc"></i> Virtual Safety Car</span>
-        <span><i class="event-key red-flag"></i> Red flag</span>
-    </div>
-`;
+        <div class="race-event-legend">
+            <span><i class="event-key safety-car"></i> Safety Car</span>
+            <span><i class="event-key vsc"></i> Virtual Safety Car</span>
+            <span><i class="event-key red-flag"></i> Red flag</span>
+        </div>
+    `;
 
-    if (laps.length) {
+    const chartContainer = container.querySelector("#lap-time-chart");
+
+    if (laps?.length && chartContainer) {
         drawLapChart(
-            document.querySelector("#lap-time-chart"),
+            chartContainer,
             laps,
             stats?.bestLap,
             degradation,
             raceControl,
             stint
         );
+
     }
 }
 
@@ -414,44 +415,43 @@ function drawLapChart(
         .domain([firstLap - 0.5, lastLap + 0.5])
         .range([margin.left, width - margin.right]);
 
-   const min = d3.min(laps, d => d.time);
-const max = d3.max(laps, d => d.time);
-const padding = (max - min || 1) * 0.15;
+    const min = d3.min(laps, d => d.time);
+    const max = d3.max(laps, d => d.time);
+    const padding = (max - min || 1) * 0.15;
 
-const tickStep = 0.2;
+    const tickStep = 0.2;
+    let step = tickStep;
 
-let step = tickStep;
+    while (
+        Math.floor((max + padding) / step) -
+        Math.ceil((min - padding) / step) + 1 > 10
+    ) {
+        step += tickStep;
+    }
 
-while (
-    Math.floor((max + padding) / step) -
-    Math.ceil((min - padding) / step) + 1 > 10
-) {
-    step += tickStep;
-}
+    const yMin = Math.floor((min - padding) / step) * step;
+    const yMax = Math.ceil((max + padding) / step) * step;
 
-const yMin = Math.floor((min - padding) / step) * step;
-const yMax = Math.ceil((max + padding) / step) * step;
-
-const yTicks = d3.range(
-    yMin,
-    yMax + step * 0.001,
-    step
-);
-
-const y = d3.scaleLinear()
-    .domain([yMin, yMax])
-    .range([height - margin.bottom, margin.top]);
-
-svg.append("g")
-    .attr("class", "chart-axis")
-    .attr("transform", `translate(${margin.left},0)`)
-    .call(
-        d3.axisLeft(y)
-            .tickValues(yTicks)
-            .tickFormat(formatTime)
-            .tickSizeOuter(0)
+    const yTicks = d3.range(
+        yMin,
+        yMax + step * 0.001,
+        step
     );
 
+    const y = d3.scaleLinear()
+        .domain([yMin, yMax])
+        .range([height - margin.bottom, margin.top]);
+
+    // Asse Y
+    svg.append("g")
+        .attr("class", "chart-axis")
+        .attr("transform", `translate(${margin.left},0)`)
+        .call(
+            d3.axisLeft(y)
+                .tickValues(yTicks)
+                .tickFormat(formatTime)
+                .tickSizeOuter(0)
+        );
 
     // Eventi di gara: bande e segnali
     const events = getRaceEventOverlays(
@@ -460,13 +460,10 @@ svg.append("g")
         lastLap
     );
 
-
-
     const plotTop = margin.top;
     const plotBottom = height - margin.bottom;
     const plotHeight = plotBottom - plotTop;
 
-    // Gruppo degli eventi: disegnato prima della linea dei tempi
     const eventLayer = svg.append("g")
         .attr("class", "race-event-layer");
 
@@ -542,7 +539,6 @@ svg.append("g")
         )
         .text(d => d.label === "VSC" ? "VSC" : "SC")
         .each(function (d) {
-            // Evita di mostrare la sigla se la fascia è troppo stretta
             const node = d3.select(this);
             const availableWidth = x(d.end + 0.5) - x(d.start - 0.5);
 
@@ -607,51 +603,81 @@ svg.append("g")
         svg.append("path")
             .datum(trendData)
             .attr("class", "lap-trend-line")
-            .attr("d", d3.line().x(d => x(d.lap)).y(d => y(d.time)))
+            .attr("d", d3.line()
+                .x(d => x(d.lap))
+                .y(d => y(d.time))
+            )
             .attr("fill", "none")
             .attr("stroke", "#ff9800")
             .attr("stroke-width", 2.5)
             .attr("stroke-dasharray", "6,4");
     }
 
-    // Punti dei giri e tooltip
     // Punti dei giri, tooltip e interazione
-svg.selectAll(".lap-point")
-    .data(laps)
-    .join("circle")
-    .attr("class", d =>
-        d.lap === bestLap ? "lap-point best" : "lap-point"
-    )
-    .attr("cx", d => x(d.lap))
-    .attr("cy", d => y(d.time))
-    .attr("r", d => d.lap === bestLap ? 6 : 4)
-    .attr("tabindex", 0)
-    .attr("role", "button")
-    .attr("aria-label", d =>
-        `Lap ${d.lap} — ${formatTime(d.time)}`
-    )
-    .style("cursor", "pointer")
-    .on("click", (event, d) => {
-        showLapPopup(d, stint);
-    })
-    .on("keydown", (event, d) => {
-        if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
+    svg.selectAll(".lap-point")
+        .data(laps)
+        .join("circle")
+        .attr("class", d =>
+            d.lap === bestLap ? "lap-point best" : "lap-point"
+        )
+        .attr("cx", d => x(d.lap))
+        .attr("cy", d => y(d.time))
+        .attr("r", d => d.lap === bestLap ? 6 : 4)
+        .attr("tabindex", 0)
+        .attr("role", "button")
+        .attr("aria-label", d =>
+            `Lap ${d.lap} — ${formatTime(d.time)}`
+        )
+        .style("cursor", "pointer")
+        .on("click", (event, d) => {
             showLapPopup(d, stint);
-        }
-    })
-    .append("title")
-    .text(d => {
-        const related = events.filter(event =>
-            event.type === "red-flag"
-                ? event.lap === d.lap
-                : d.lap >= event.start && d.lap <= event.end
+        })
+        .on("keydown", (event, d) => {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                showLapPopup(d, stint);
+            }
+        })
+        .append("title")
+        .text(d => {
+            const related = events.filter(event =>
+                event.type === "red-flag"
+                    ? event.lap === d.lap
+                    : d.lap >= event.start && d.lap <= event.end
+            );
+
+            const labels = [...new Set(related.map(event => event.label))];
+
+            return `Lap ${d.lap} — ${formatTime(d.time)}${labels.length ? ` | ${labels.join(", ")}` : ""}`;
+        });
+
+    // Asse X: un tick ogni giro negli stint corti,
+    // un tick ogni 5 giri negli stint lunghi
+    const lapRange = lastLap - firstLap + 1;
+    const xStep = lapRange > 30 ? 5 : 1;
+
+    const xTicks = d3.range(firstLap, lastLap + 1, xStep);
+
+    if (xTicks[xTicks.length - 1] !== lastLap) {
+        xTicks.push(lastLap);
+    }
+
+    const xAxis = svg.append("g")
+        .attr("class", "chart-axis x-axis")
+        .attr("transform", `translate(0,${plotBottom})`)
+        .call(
+            d3.axisBottom(x)
+                .tickValues(xTicks)
+                .tickFormat(d3.format("d"))
+                .tickSizeOuter(0)
         );
 
-        const labels = [...new Set(related.map(event => event.label))];
+    xAxis.selectAll("text")
+        .attr("fill", "#aaa")
+        .style("font-size", "12px");
 
-        return `Lap ${d.lap} — ${formatTime(d.time)}${labels.length ? ` | ${labels.join(", ")}` : ""}`;
-    });
+    xAxis.selectAll("line, path")
+        .attr("stroke", "#444");
 }
 
 function showLapPopup(lapData, stint) {

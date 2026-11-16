@@ -41,8 +41,6 @@ export function setDataMode(mode) {
     meetingYears.clear();
     sessionMeetings.clear();
     offlineIndexPromise = null;
-
-    console.log(`Data source changed to: ${dataMode}`);
 }
 
 
@@ -120,9 +118,10 @@ export async function getOfflineIndex() {
 
 
 // OFFLINE REQUESTS
-
 async function readOfflineFile(path) {
-    const response = await fetch(path);
+    const response = await fetch(path, {
+        cache: "no-store"
+    });
 
     if (!response.ok) {
         throw new Error(
@@ -132,7 +131,6 @@ async function readOfflineFile(path) {
 
     return response.json();
 }
-
 function getMeetingYear(meetingKey) {
     const year = meetingYears.get(Number(meetingKey));
 

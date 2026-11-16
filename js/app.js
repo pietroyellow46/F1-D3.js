@@ -843,9 +843,13 @@ async function loadRace() {
 }
 
 
-
 function showStint(stint) {
-    const laps = getStintLaps(stint, race.laps, []);
+    const laps = getStintLaps(
+        stint,
+        race.laps,
+        race.raceControl ?? []
+    );
+
     const stats = getStats(laps);
     const degradation = getDegradation(laps);
 
@@ -855,7 +859,7 @@ function showStint(stint) {
         laps,
         stats,
         degradation,
-        race.raceControl
+        race.raceControl ?? []
     );
 }
 
