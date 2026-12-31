@@ -1,4 +1,5 @@
 
+// Nomi mostrati per le caratteristiche dei circuiti
 export const characteristicLabels = {
     traction: "Traction",
     tyreStress: "Tyre Stress",
@@ -169,6 +170,7 @@ const circuitCharacteristics = {
     }
 };
 
+// Restituisce le valutazioni in base a circuit_key
 export function getCircuitCharacteristics(meeting) {
     if (!meeting || meeting.circuit_key == null) {
         return null;

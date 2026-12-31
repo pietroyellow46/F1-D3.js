@@ -1,3 +1,4 @@
+// Prepara righe (piloti) e stint per i grafici
 export function prepareRace(data) {
 
     const finishOrder =
@@ -185,6 +186,7 @@ export function getStats(laps) {
 }
 
 
+// Mediana di una lista di valori
 function median(values) {
     const sorted = [...values].sort(
         (a, b) => a - b
@@ -199,6 +201,7 @@ function median(values) {
             sorted[middle]) / 2;
 }
 
+// Ordine d'arrivo ricavato dalle posizioni
 export function getFinishOrder(
     positions,
     drivers
@@ -242,6 +245,7 @@ export function getFinishOrder(
 }
 
 
+// Degrado: variazione del tempo per giro (null con meno di 3 giri)
 export function getDegradation(laps) {
     if (laps.length < 3) {
         return null;

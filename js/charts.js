@@ -1,3 +1,4 @@
+// Grafici D3; qui i colori delle mescole
 const compoundColors = {
     SOFT: "#e10600",
     MEDIUM: "#ffd600",
@@ -251,6 +252,7 @@ const ticks = d3.range(10, maxLap + 1, 10);
 `);
 }
 
+// Legenda delle mescole
 function drawCompoundLegend(container) {
 
     const compounds = [
@@ -369,6 +371,7 @@ export function showStintDetails(
 }
 
 
+// HTML di una singola statistica
 function stat(label, value) {
     return `
         <div class="stat">
@@ -385,6 +388,7 @@ function stat(label, value) {
 
 
 // LAP TIME CHART
+// Tempi sul giro, eventi di gara e degrado
 function drawLapChart(
     container,
     laps,
@@ -680,6 +684,7 @@ function drawLapChart(
         .attr("stroke", "#444");
 }
 
+// Popup con i dati del singolo giro
 function showLapPopup(lapData, stint) {
     // Chiude eventuali popup già aperti
     document.querySelector("#lap-popup-overlay")?.remove();
@@ -830,6 +835,7 @@ function formatSpeed(value) {
     document.addEventListener("keydown", handleKeydown);
 }
 
+// Ricava SC, VSC e bandiere rosse dai messaggi della direzione gara
 function getRaceEventOverlays(events = [], firstLap, lastLap) {
     const sorted = events
         .map((event, index) => ({
@@ -941,6 +947,7 @@ function getRaceEventOverlays(events = [], firstLap, lastLap) {
 }
 
 
+// Formatta i secondi in un tempo leggibile
 function formatTime(seconds) {
     if (!Number.isFinite(seconds))
         return "-";
@@ -958,6 +965,7 @@ function formatTime(seconds) {
 
 
 // STINT COMPARISON TABLE
+// Tabella filtrabile e ordinabile degli stint
 export function drawStintComparison(
     container,
     stintRows,

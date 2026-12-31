@@ -1,4 +1,5 @@
 
+# Scarica i dati da OpenF1 per usare il sito offline
 import json
 import sys
 import time
@@ -26,6 +27,7 @@ last_request_at = 0
 
 # API REQUEST
 
+# Richiesta con pausa minima e tentativi ripetuti
 def fetch_json(endpoint):
     global last_request_at
 
@@ -79,6 +81,7 @@ def fetch_json(endpoint):
 
 # FILE MANAGEMENT
 
+# Lettura e scrittura dei file JSON
 def write_json(file_path, data):
 
     file_path.parent.mkdir(parents=True, exist_ok=True)
@@ -155,6 +158,7 @@ def update_offline_index(meeting, year):
     )
 
 
+# Ricostruisce l'indice dalle cartelle esistenti
 def rebuild_offline_index():
 
     print("\nRebuilding offline index...")
@@ -239,6 +243,7 @@ def download_meetings(year):
 
 # DOWNLOAD ONE GRAND PRIX
 
+# Scarica un singolo GP e aggiorna l'indice
 def download_grand_prix(year, meeting_key):
 
     print("F1 OFFLINE DATA DOWNLOADER")
@@ -357,6 +362,8 @@ def download_grand_prix(year, meeting_key):
 
 # MAIN
 
+# Gestisce gli argomenti da riga di comando
+
 def main():
 
     if len(sys.argv) == 2 and sys.argv[1] == "--rebuild-index":
@@ -369,20 +376,45 @@ def main():
 
         return
 
-    if len(sys.argv) != 3:
-
+    if len(sys.argv) not in (2, 3):
         print(
             "\nUsage:"
+            "\n  python scripts/download_offline_data.py <year>"
             "\n  python scripts/download_offline_data.py <year> <meeting_key>"
             "\n  python scripts/download_offline_data.py --rebuild-index"
         )
-
-        return
-
-    year = int(sys.argv[1])
-    meeting_key = int(sys.argv[2])
+        sys.exit(1)
 
     try:
+        year = int(sys.argv[1])
+
+        # Solo anno: mostra l'elenco dei meetings
+        if len(sys.argv) == 2:
+
+            print(f"\nAvailable Grand Prix — {year}\n")
+
+            meetings = fetch_json(f"/meetings?year={year}")
+
+            if not meetings:
+                print(f"No meetings found for {year}.")
+                return
+
+            meetings.sort(
+                key=lambda item: item.get("date_start", "")
+            )
+
+            for meeting in meetings:
+                print(
+                    f"Meeting key: {meeting['meeting_key']} | "
+                    f"{meeting['meeting_name']} | "
+                    f"{meeting.get('location', 'Unknown location')}"
+                )
+
+            print(f"\nTotal meetings: {len(meetings)}")
+            return
+
+        # Anno + meeting key: scarica il GP
+        meeting_key = int(sys.argv[2])
         download_grand_prix(year, meeting_key)
 
     except Exception as error:

@@ -1,4 +1,5 @@
 
+// File principale: gestisce interfaccia, eventi e caricamento dati
 import {
     getMeetings,
     getRaceData,
@@ -32,6 +33,7 @@ import {
 } from "./charts.js";
 
 
+// Riferimenti agli elementi della pagina
 const year =
     document.querySelector("#year");
 
@@ -98,6 +100,7 @@ dataMode.addEventListener("change", () => {
     location.reload();
 });
 
+// Apre/chiude il confronto stint
 toggleComparison.addEventListener("click", () => {
     const isOpening = comparisonContent.hidden;
 
@@ -110,6 +113,7 @@ toggleComparison.addEventListener("click", () => {
 });
 
 
+// Gli ID richiesta servono a scartare risposte superate
 let currentMeetings = [];
 let infoRequestId = 0;
 
@@ -118,6 +122,7 @@ let race;
 
 let raceRequestId = 0;
 
+// Svuota grafici e dettagli
 function clearRaceVisuals() {
     race = null;
 
@@ -167,6 +172,7 @@ grandPrix.addEventListener("change", () => {
 loadMeetings();
 
 
+// Circuiti con caratteristiche simili
 const similarCircuitMap = {
     "Jeddah": ["Baku", "Las Vegas"],
     "Albert Park": ["Montréal", "Miami"],
@@ -233,6 +239,7 @@ function findCircuitMeeting(meetings, circuitName) {
     );
 }
 
+// Mostra i GP suggeriti su circuiti simili
 async function renderSimilarGps(meeting, requestId) {
     const container = document.querySelector("#similar-gps-list");
     if (!container) return;
@@ -380,6 +387,7 @@ function clearRaceVisualizations() {
 
 
 
+// Popola il menu dei Gran Premi
 async function loadMeetings() {
     grandPrix.innerHTML = "<option>Loading...</option>";
     meetingInfo.hidden = true;
@@ -430,6 +438,7 @@ async function loadMeetings() {
 }
 
 
+// Scheda del GP: info, risultati e meteo
 async function loadMeetingInfo() {
     const requestId = ++infoRequestId;
 
@@ -699,6 +708,7 @@ async function loadMeetingInfo() {
 
 
 
+// Carica la gara e disegna timeline e confronto
 async function loadRace() {
     const requestId = ++raceRequestId;
     const selectedMeeting = grandPrix.value;
@@ -843,6 +853,7 @@ async function loadRace() {
 }
 
 
+// Dettaglio dello stint selezionato
 function showStint(stint) {
     const laps = getStintLaps(
         stint,
@@ -863,6 +874,7 @@ function showStint(stint) {
     );
 }
 
+// Riconosce i test pre-stagionali
 function isPreSeasonTest(meeting) {
     const name =
         `${meeting.meeting_name ?? ""}
@@ -949,4 +961,5 @@ async function initializeApp() {
     }
 }
 
+// Avvio
 initializeApp();

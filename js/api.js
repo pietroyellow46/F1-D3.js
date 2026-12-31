@@ -1,7 +1,9 @@
 
+// Accesso ai dati: API OpenF1 (online) o file JSON locali (offline)
 const API = "https://api.openf1.org/v1";
 const OFFLINE_BASE = "./data/offline";
 
+// Cache delle risposte e limiti per non sovraccaricare l'API
 const cache = new Map();
 
 const MIN_REQUEST_INTERVAL = 350;
@@ -12,6 +14,7 @@ let requestQueue = Promise.resolve();
 
 let dataMode = localStorage.getItem("data-mode") || "online";
 
+// Mappe per risalire al percorso dei file offline
 const meetingYears = new Map();
 const sessionMeetings = new Map();
 
@@ -46,6 +49,7 @@ export function setDataMode(mode) {
 
 // ONLINE REQUESTS
 
+// Accoda le richieste distanziandole nel tempo
 function queuedFetch(url) {
     const request = requestQueue.then(async () => {
         const elapsed = Date.now() - lastRequestAt;
@@ -65,6 +69,7 @@ function queuedFetch(url) {
     return request;
 }
 
+// Ripete la richiesta in caso di errore temporaneo
 async function fetchWithRetry(endpoint) {
     const url = API + endpoint;
 
@@ -172,6 +177,7 @@ async function getOfflineRaceFile(sessionKey, filename) {
 
 // GENERIC GET
 
+// GET con cache
 async function get(endpoint) {
     if (cache.has(endpoint)) {
         return cache.get(endpoint);
@@ -278,6 +284,7 @@ export async function getSessionDrivers(sessionKey) {
 
 // RACE DATA
 
+// Scarica in parallelo tutti i dati della gara
 export async function getRaceData(year, meeting) {
     const sessions = await getSessions(year, meeting);
 
